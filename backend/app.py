@@ -249,3 +249,19 @@ def advocate(sid: str, body: AdvocateReq):
     out = llm.advocate_draft(s["name"], course, clash, evidence)
     out["note"] = "Draft only. The student reviews and sends it; nothing is sent automatically."
     return out
+
+
+class ChatReq(BaseModel):
+    course: str
+    student_id: str | None = None
+    messages: list[dict]
+
+
+@app.post("/api/chat")
+def chat_endpoint(body: ChatReq):
+    from . import chat
+    course = course_or_400(body.course)
+    if body.student_id:
+        student_by_id(body.student_id)
+    checkin = CALLS.get(body.student_id, {}).get("result") if body.student_id else None
+    return chat.answer(body.messages, course, body.student_id, checkin)

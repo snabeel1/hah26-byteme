@@ -30,16 +30,16 @@ def llm_available() -> bool:
     return bool(os.environ.get("GROQ_API_KEY"))
 
 
-def groq_chat(system: str, user: str, max_tokens: int = 1500, timeout: float = 30) -> str:
-    """One chat completion on Groq. Raises on HTTP errors so callers can fall back."""
+def groq_chat_messages(system: str, messages: list[dict], max_tokens: int = 1500,
+                       timeout: float = 30, temperature: float = 0) -> str:
+    """Chat completion on Groq with a full message history. Raises on HTTP errors."""
     r = httpx.post(
         GROQ_URL,
         headers={"Authorization": f"Bearer {os.environ['GROQ_API_KEY']}"},
         json={
             "model": model_name(),
-            "messages": [{"role": "system", "content": system},
-                         {"role": "user", "content": user}],
-            "temperature": 0,
+            "messages": [{"role": "system", "content": system}, *messages],
+            "temperature": temperature,
             # gpt-oss models spend part of this budget on reasoning, so keep it generous
             "max_completion_tokens": max_tokens,
         },
@@ -47,6 +47,11 @@ def groq_chat(system: str, user: str, max_tokens: int = 1500, timeout: float = 3
     )
     r.raise_for_status()
     return r.json()["choices"][0]["message"]["content"] or ""
+
+
+def groq_chat(system: str, user: str, max_tokens: int = 1500, timeout: float = 30) -> str:
+    """One chat completion on Groq. Raises on HTTP errors so callers can fall back."""
+    return groq_chat_messages(system, [{"role": "user", "content": user}], max_tokens, timeout)
 
 
 def parse_json(raw: str) -> dict:

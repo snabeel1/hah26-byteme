@@ -4,12 +4,26 @@ import { api } from './api'
 import { Dashboard } from './Dashboard'
 import { StudentDetail } from './StudentDetail'
 import { AboutModel } from './AboutModel'
+import { ChatWidget } from './ChatWidget'
 
 export default function App() {
   const [meta, setMeta] = useState<{ as_of: string; courses: string[]; demo_mode: boolean } | null>(null)
-  const [course, setCourse] = useState('CS F342')
-  const [student, setStudent] = useState<string | null>(null)
-  const [about, setAbout] = useState(false)
+  const params = new URLSearchParams(window.location.search)
+  const [course, setCourse] = useState(params.get('course') ?? 'CS F342')
+  const [student, setStudent] = useState<string | null>(params.get('student'))
+  const [studentName, setStudentName] = useState<string | undefined>(undefined)
+  const [about, setAbout] = useState(params.get('about') === '1')
+
+  // Keep the URL in sync so any view can be linked or screenshotted
+  useEffect(() => {
+    const q = new URLSearchParams({ course })
+    if (student) q.set('student', student)
+    window.history.replaceState(null, '', `?${q.toString()}`)
+  }, [course, student])
+  useEffect(() => {
+    if (!student) { setStudentName(undefined); return }
+    api.student(student).then(s => setStudentName(s.name)).catch(() => {})
+  }, [student])
   const [err, setErr] = useState('')
 
   useEffect(() => { api.meta().then(setMeta).catch(e => setErr(String(e))) }, [])
@@ -66,6 +80,7 @@ export default function App() {
         Students opt in; risk is an offer of help, never a label. Team ByteMe · Hack After Hours 2026.
       </footer>
       {about && <AboutModel onClose={() => setAbout(false)} />}
+      {params.get('nochat') !== '1' && <ChatWidget course={course} studentId={student} studentName={studentName} />}
     </div>
   )
 }

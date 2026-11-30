@@ -78,3 +78,13 @@ input[type="range"]::-webkit-slider-thumb {
   to { opacity: 1; transform: none; }
 }
 .fade-up { animation: fadeUp .25s ease-out; }
+
+@keyframes typing {
+  0%, 60%, 100% { opacity: .3; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-3px); }
+}
+.typing-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--text-muted);
+  animation: typing 1s infinite ease-in-out;
+}

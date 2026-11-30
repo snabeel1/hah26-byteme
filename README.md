@@ -34,6 +34,7 @@ data/past_papers_tagged.json    ──▶   │      │                Groq LLM
 | Self-Advocate | Drafts an evidence-backed extension request for the student to review |
 | Marks at Stake | Past-paper topic weightage × the student's weak topics → estimated marks at risk |
 | Grade forecaster | Marks needed in the remaining components for each grade band (relative grading, NC rule) |
+| Radar Assistant (AI chat) | Ask in plain English ("who needs help first?", "what should I revise?"); answers are grounded in the class's or student's own risk, reasons, clash, Marks at Stake and forecast (Groq, with an offline fallback) |
 
 ### Setup
 Prerequisites: Python 3.12+, Node 20+.
