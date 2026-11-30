@@ -112,19 +112,29 @@ export interface GradeForecast {
 
 async function j<T>(r: Promise<Response>): Promise<T> {
   const res = await r
-  if (!res.ok) throw new Error(`${res.status} ${await res.text()}`)
+  if (!res.ok) {
+    const body = await res.text()
+    let detail = body
+    try { detail = JSON.parse(body).detail ?? body } catch { /* not JSON */ }
+    throw new Error(detail)
+  }
   return res.json()
 }
 
+export interface Meta {
+  as_of: string; courses: string[]; demo_mode: boolean; threshold: number
+  default_phone_hint: string | null
+}
+
 export const api = {
-  meta: () => j<{ as_of: string; courses: string[]; demo_mode: boolean; threshold: number }>(
-    fetch('/api/meta')),
+  meta: () => j<Meta>(fetch('/api/meta')),
   classView: (course: string) => j<ClassView>(fetch(`/api/class/${encodeURIComponent(course)}`)),
   student: (id: string) => j<StudentView>(fetch(`/api/student/${id}`)),
   whatif: (id: string, body: object) => j<WhatIfResult>(
     fetch(`/api/whatif/${id}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })),
-  checkinStart: (id: string, course: string) => j<{ mode: string; status: string }>(
-    fetch(`/api/checkin/${id}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ course }) })),
+  checkinStart: (id: string, course: string, toNumber?: string) => j<{ mode: string; status: string; to?: string }>(
+    fetch(`/api/checkin/${id}`, { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ course, to_number: toNumber?.trim() || null }) })),
   checkinResult: (id: string) => j<{ status: string; result?: CheckinResult }>(
     fetch(`/api/checkin/${id}/result`)),
   advocate: (id: string, course: string) => j<{ draft: string; method: string; note: string }>(

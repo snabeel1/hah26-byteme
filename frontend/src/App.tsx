@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Radar } from 'lucide-react'
-import { api } from './api'
+import { api, type Meta } from './api'
 import { Dashboard } from './Dashboard'
 import { StudentDetail } from './StudentDetail'
 import { AboutModel } from './AboutModel'
 import { ChatWidget } from './ChatWidget'
 
 export default function App() {
-  const [meta, setMeta] = useState<{ as_of: string; courses: string[]; demo_mode: boolean } | null>(null)
+  const [meta, setMeta] = useState<Meta | null>(null)
   const params = new URLSearchParams(window.location.search)
   const [course, setCourse] = useState(params.get('course') ?? 'CS F342')
   const [student, setStudent] = useState<string | null>(params.get('student'))
@@ -71,7 +71,7 @@ export default function App() {
 
       <main className="flex-1">
         {student
-          ? <StudentDetail id={student} course={course} demoMode={meta.demo_mode} onBack={() => setStudent(null)} />
+          ? <StudentDetail id={student} course={course} demoMode={meta.demo_mode} defaultPhoneHint={meta.default_phone_hint} onBack={() => setStudent(null)} />
           : <Dashboard course={course} onOpenStudent={setStudent} />}
       </main>
 

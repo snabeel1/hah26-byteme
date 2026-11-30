@@ -17,8 +17,8 @@ function tierOf(risk: number): 'high' | 'watch' | 'ok' {
   return risk >= 0.7 ? 'high' : risk >= 0.3 ? 'watch' : 'ok'
 }
 
-export function StudentDetail({ id, course, demoMode, onBack }:
-  { id: string; course: string; demoMode: boolean; onBack: () => void }) {
+export function StudentDetail({ id, course, demoMode, defaultPhoneHint, onBack }:
+  { id: string; course: string; demoMode: boolean; defaultPhoneHint: string | null; onBack: () => void }) {
   const [sv, setSv] = useState<StudentView | null>(null)
   const [marks, setMarks] = useState<MarksAtStake | null>(null)
   const [forecast, setForecast] = useState<GradeForecast | null>(null)
@@ -85,7 +85,7 @@ export function StudentDetail({ id, course, demoMode, onBack }:
 
         <WhatIf id={id} course={course} baseRisk={c.risk} baseRange={c.score_range}
           graded={c.graded.find(g => g.kind === 'midsem') ?? c.graded[0]} />
-        <Checkin id={id} course={course} demoMode={demoMode} existing={sv.checkin} />
+        <Checkin id={id} course={course} demoMode={demoMode} defaultPhoneHint={defaultPhoneHint} existing={sv.checkin} />
         <Advocate id={id} course={course} />
         {marks && <Marks marks={marks} />}
         {forecast && <Forecast f={forecast} />}
@@ -202,17 +202,29 @@ function Slider({ label, value, min, max, onChange }:
 }
 
 /* ------------------------------------------------ AI check-in call */
-function Checkin({ id, course, demoMode, existing }:
-  { id: string; course: string; demoMode: boolean; existing: CheckinResult | null }) {
+const PHONE_KEY = 'midsem-radar.call-number'
+
+function loadPhone(): string {
+  try { return localStorage.getItem(PHONE_KEY) ?? '' } catch { return '' }
+}
+
+function Checkin({ id, course, demoMode, defaultPhoneHint, existing }:
+  { id: string; course: string; demoMode: boolean; defaultPhoneHint: string | null; existing: CheckinResult | null }) {
   const [state, setState] = useState<'idle' | 'ringing' | 'done' | 'failed'>(existing ? 'done' : 'idle')
   const [result, setResult] = useState<CheckinResult | null>(existing)
   const [showTranscript, setShowTranscript] = useState(false)
+  const [phone, setPhone] = useState(loadPhone)
+  const [calling, setCalling] = useState('')
+  const [error, setError] = useState('')
   const poll = useRef<number>(0)
 
   const start = async () => {
+    setError('')
+    try { localStorage.setItem(PHONE_KEY, phone.trim()) } catch { /* private mode */ }
     setState('ringing')
     try {
-      await api.checkinStart(id, course)
+      const r = await api.checkinStart(id, course, phone)
+      setCalling(r.to ?? '')
       poll.current = window.setInterval(async () => {
         const r = await api.checkinResult(id)
         if (r.status === 'done' && r.result) {
@@ -223,9 +235,24 @@ function Checkin({ id, course, demoMode, existing }:
           setState('failed')
         }
       }, 2000)
-    } catch { setState('failed') }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Call failed')
+      setState('failed')
+    }
   }
   useEffect(() => () => window.clearInterval(poll.current), [])
+
+  const numberField = (
+    <label className="block mb-3">
+      <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>Number to call</div>
+      <input type="tel" inputMode="tel" autoComplete="off" value={phone}
+        onChange={e => setPhone(e.target.value)}
+        onKeyDown={e => { if (e.key === 'Enter') start() }}
+        placeholder={defaultPhoneHint ? `Blank = default (${defaultPhoneHint})` : '+971 50 123 4567'}
+        className="w-full px-3 py-2 rounded-xl text-sm outline-none tabular-nums"
+        style={{ background: 'var(--surface-0)', color: 'var(--text-primary)', border: '1px solid var(--border)' }} />
+    </label>
+  )
 
   return (
     <Section title="AI check-in call"
@@ -238,6 +265,7 @@ function Checkin({ id, course, demoMode, existing }:
             Places a short, optional phone call. The agent asks how things are going, finds the
             <em> reason</em> behind the numbers, and offers the right help. Framed as support, never a score.
           </p>
+          {numberField}
           <button onClick={start} className="cursor-pointer flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold"
             style={{ background: 'var(--series-1)', color: '#fff', border: 'none' }}>
             <PhoneOutgoing size={16} /> Check in with a call
@@ -253,15 +281,19 @@ function Checkin({ id, course, demoMode, existing }:
             </span>
           </span>
           <div>
-            <div className="font-semibold">Calling…</div>
-            <div style={{ color: 'var(--text-muted)' }}>{demoMode ? 'Demo mode: seeded result incoming' : 'Live call in progress — take it on speaker'}</div>
+            <div className="font-semibold">Calling{calling ? ` ${calling}` : ''}…</div>
+            <div style={{ color: 'var(--text-muted)' }}>{demoMode ? 'Demo mode: no real call, seeded result incoming' : 'Live call in progress — take it on speaker'}</div>
           </div>
         </div>
       )}
       {state === 'failed' && (
-        <div style={{ color: 'var(--status-critical)' }}>
-          Call failed. <button onClick={start} className="underline cursor-pointer" style={{ background: 'none', border: 'none', color: 'inherit' }}>Retry</button>
-          {' '}or flip DEMO_MODE=1 in .env.
+        <div>
+          <div className="mb-3 text-sm" style={{ color: 'var(--status-critical)' }}>{error || 'Call failed.'}</div>
+          {numberField}
+          <button onClick={start} className="cursor-pointer flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold"
+            style={{ background: 'var(--series-1)', color: '#fff', border: 'none' }}>
+            <PhoneOutgoing size={16} /> Try again
+          </button>
         </div>
       )}
       {state === 'done' && result && (

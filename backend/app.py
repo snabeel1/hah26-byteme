@@ -63,8 +63,14 @@ def course_or_400(course: str) -> str:
 
 @app.get("/api/meta")
 def meta():
+    default = os.environ.get("DEMO_STUDENT_PHONE", "")
+    try:
+        hint = mask_phone(normalize_phone(default)) if default and "X" not in default.upper() else None
+    except HTTPException:
+        hint = None
     return {"as_of": scoring.AS_OF, "courses": scoring.COURSES,
             "threshold": scoring.THRESHOLD, "demo_mode": demo_mode(),
+            "default_phone_hint": hint,
             "weeks_completed": scoring.WEEKS,
             "synthetic_note": "All students are synthetic; the model is trained on OULAD (CC BY 4.0)."}
 
@@ -173,7 +179,23 @@ def metrics():
 # ---------------------------------------------------------------- check-in call
 class CheckinStart(BaseModel):
     course: str
-    to_number: str | None = None  # defaults to DEMO_STUDENT_PHONE from .env
+    to_number: str | None = None  # typed in the dashboard; defaults to DEMO_STUDENT_PHONE
+
+
+def normalize_phone(raw: str) -> str:
+    """'+971 50-123 4567', '00971501234567' -> '+971501234567' (E.164), or raise 400."""
+    s = re.sub(r"[\s\-().]", "", raw or "")
+    if s.startswith("00"):
+        s = "+" + s[2:]
+    elif re.fullmatch(r"[1-9]\d{9,14}", s):  # country code typed without the '+', e.g. 971501234567
+        s = "+" + s
+    if not re.fullmatch(r"\+[1-9]\d{7,14}", s):
+        raise HTTPException(400, "Enter the number with its country code, e.g. +971 50 123 4567")
+    return s
+
+
+def mask_phone(e164: str) -> str:
+    return f"{e164[:4]} ••• {e164[-3:]}"
 
 
 @app.post("/api/checkin/{sid}")
@@ -197,21 +219,24 @@ def checkin_start(sid: str, body: CheckinStart):
                        f"{clash['kind_label']} in {clash['span_days']} days"),
         "weak_topic": weak[0]["topic"] if weak else "none in particular",
     }
+    typed = (body.to_number or "").strip()
+    default = os.environ.get("DEMO_STUDENT_PHONE", "")
+    if not typed and (not default or "X" in default.upper()):
+        raise HTTPException(400, "Type a phone number to call (with its country code)")
+    to = normalize_phone(typed or default)
     if demo_mode():
         CALLS[sid] = {"mode": "demo", "started": time.time(), "dynamic_variables": dyn}
-        return {"mode": "demo", "status": "ringing",
-                "note": "DEMO MODE: seeded result will arrive in a few seconds"}
+        return {"mode": "demo", "status": "ringing", "to": mask_phone(to),
+                "note": "DEMO MODE: no real call; seeded result will arrive in a few seconds"}
     from . import elevenlabs_client as el
-    to = body.to_number or os.environ.get("DEMO_STUDENT_PHONE")
-    if not to:
-        raise HTTPException(400, "no destination number: set DEMO_STUDENT_PHONE in .env")
     try:
         resp = el.place_call(to, dyn)
     except Exception as e:
         raise HTTPException(502, f"ElevenLabs call failed: {e}")
     CALLS[sid] = {"mode": "live", "started": time.time(),
                   "conversation_id": resp.get("conversation_id"), "dynamic_variables": dyn}
-    return {"mode": "live", "status": "ringing", "conversation_id": resp.get("conversation_id")}
+    return {"mode": "live", "status": "ringing", "to": mask_phone(to),
+            "conversation_id": resp.get("conversation_id")}
 
 
 @app.get("/api/checkin/{sid}/result")
