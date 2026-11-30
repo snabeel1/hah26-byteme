@@ -71,13 +71,13 @@ export function StudentDetail({ id, course, demoMode, onBack }:
             ))}
           </ul>
           <MidsemTopics topics={c.midsem_by_topic} />
-          <div className="mt-4 flex items-center justify-between">
+          <div className="mt-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
             <div>
               <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>Attendance by week</div>
               <Sparkline values={c.attendance_weekly} />
             </div>
-            <div className="text-right">
-              <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>Predicted avg, rest of course</div>
+            <div>
+              <div className="text-xs mb-1 whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>Predicted avg, rest of course</div>
               <RangeBar range={c.score_range} />
             </div>
           </div>
