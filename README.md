@@ -8,13 +8,20 @@
 ## 1. The problem and our track
 **Track:** EdTech / Future of Learning
 
-Students fall behind quietly: a few missed classes, a weak Quiz 1, a late submission. Each instructor only sees their own course, so nobody sees the full picture. At BITS Pilani Dubai in Semester I 2026-27, the official handouts schedule **four midsems in five days** (CS F351 on 19 Oct, CS F342 on 21 Oct, CS F372 on 22 Oct and MGTS F211 on 23 Oct), and then **four compres in nine days** (16–24 Dec). Existing early-alert systems flag *who* is at risk, usually from instructor reports, but they don't find out *why*, and they don't look across courses.
+Students fall behind quietly: a few missed classes, a weak Quiz 1, a late submission. Each instructor only sees their own course, so nobody sees the full picture. At BITS Pilani Dubai in Semester I 2026-27, the official handouts schedule **four midsems in five days** (CS F351 on 19 Oct, CS F342 on 21 Oct, CS F372 on 22 Oct and MGTS F211 on 23 Oct), and then **four end-of-semester exams in nine days** (16–24 Dec; BITS calls these the *compre*). Existing early-alert systems flag *who* is at risk, usually from instructor reports, but they don't find out *why*, and they don't look across courses.
 
-**Why after the midsem:** before the midsems there are too few graded components to say anything reliable about a student. Right after them, the midsem result is in, about a third of the grade is decided, and two thirds (the quizzes, labs and the compre) can still be changed. That is the moment Midsem Radar is built for.
+*Terms used here:* **midsem** = mid-semester exam (about week 8 of 16); **end-sem** = the final exam; **course website** = the learning platform where notes, quizzes and submissions live (Moodle at BITS; often called an LMS); **NC** = "not cleared", a fail.
+
+**Why after the midsem:** before the midsems there are too few graded components to say anything reliable about a student. Right after them, the midsem result is in, about a third of the grade is decided, and two thirds (the quizzes, labs and the end-sem exam) can still be changed. That is the moment Midsem Radar is built for.
 
 ## 2. Our solution and architecture
 
-Right after the midsems, Midsem Radar scores every student's probability of a **poor final result**, explains it in plain English (starting with what the midsem marks per topic say), lets the student simulate their way out of it, and — the part no early-warning system does — **phones the student** with a friendly AI check-in that finds out *why* they're struggling and routes them to the right help. Then it looks ahead: the clashes still to come, the compre marks at stake, and the grade that is still reachable.
+Midsem Radar is for **both sides**, with a dashboard for each, connected by a phone call:
+
+- **Class dashboard (professors and TAs):** right after the midsems, every student's probability of a **poor final result**, ranked, with plain-English reasons (starting with what the midsem marks per topic say), and a one-click **AI phone check-in**: the part no early-warning system does. The call finds out *why* the student is struggling and routes them to the right help.
+- **Student dashboard (the student's own login):** only their own data, written to "you": their courses at a glance, the heavy weeks still ahead across all their courses, a what-if simulator, the end-sem marks at stake, the grade still reachable, a polite email to ask for flexibility, a "Call me now" check-in, and a chat assistant.
+
+Switch between the two with the toggle in the header (the "Signed in as" picker stands in for a real student login in the demo).
 
 ```
 OULAD (32k students) ──train──▶ risk model (gradient boosting, monotonic)
@@ -23,20 +30,20 @@ data/demo_class.json (synthetic) ──▶  │                       ElevenLabs
 data/evaluation_schedule_2026-27 ──▶ FastAPI backend ◀──────▶ outbound check-in call
 data/past_papers_tagged.json    ──▶   │      │                Groq LLM (reason
                                       ▼      ▼                classification, drafting)
-                             React + Vite dashboard
-            (risk radar · what-if · clash alert · Self-Advocate · marks at stake · forecaster)
+              React + Vite: class dashboard (professors)  +  student dashboard (students)
+            (risk radar · what-if · clash alert · Self-Advocate · marks at stake · forecaster · chat)
 ```
 
 | Feature | What it does |
 |---|---|
-| Risk radar | Probability of a poor final result, with reasons (midsem marks by topic, attendance trend, missed work) and a predicted score range for the rest of the course |
-| What-if simulator | Sliders for the next three weeks (attendance, next quiz or lab, on-time tutorials, LMS time) re-run the model live against the whole class |
-| AI check-in call | ElevenLabs voice agent finds the *reason* and routes the student to the right help. Type any number into the card to call it (blank = the default `DEMO_STUDENT_PHONE`) |
-| Clash detector | Combines all course schedules and flags the heavy windows still ahead (3 quizzes in 10 days in November; 4 compres in 9 days in December) |
-| Self-Advocate | Drafts an evidence-backed extension request for the student to review |
-| Marks at Stake | Past *compre* topic weightage × the student's own midsem and tutorial score per topic → compre marks at risk, plus the marks on topics still to come |
-| Grade forecaster | Average needed on the remaining components for each grade band (relative grading, NC rule), compared with the model's predicted score: on track / stretch / big jump |
-| Radar Assistant (AI chat) | Ask in plain English ("who needs help first?", "what should I revise?"); answers are grounded in the class's or student's own risk, reasons, clash, Marks at Stake and forecast (Groq, with an offline fallback) |
+| Risk radar (class dashboard) | Probability of a poor final result, with reasons (midsem marks by topic, attendance trend, missed work) and a predicted score range for the rest of the course |
+| What-if simulator | Sliders for the next three weeks (attendance, next quiz or lab, on-time tutorials, time on the course website) re-run the model live against the whole class |
+| AI check-in call | ElevenLabs voice agent finds the *reason* and routes the student to the right help. The professor starts it from the class dashboard, or the student taps "Call me now" on their own. Type any number into the card to call it (blank = the default `DEMO_STUDENT_PHONE`) |
+| Clash detector | Combines all course schedules and flags the heavy windows still ahead (3 quizzes in 10 days in November; 4 end-sem exams in 9 days in December) |
+| Self-Advocate | Drafts a polite, evidence-backed email asking the professor for flexibility; the student edits and sends it themselves |
+| Marks at Stake | Topic weightage in past end-sem exam papers × the student's own midsem and tutorial score per topic → end-sem marks at risk, plus the marks on topics still to come |
+| Grade forecaster | Average needed on the remaining components for each grade band (BITS grades on a curve; the official fail line is 40% of the class median), compared with the model's predicted score: on track / stretch / big jump |
+| Radar Assistant (AI chat) | Ask in plain English ("who needs help first?" for professors, "what should I revise first?" for students); answers are grounded in the class's or student's own risk, reasons, clash, Marks at Stake and forecast (Groq, with an offline fallback) |
 
 ### Setup
 Prerequisites: Python 3.12+, Node 20+.
@@ -69,7 +76,7 @@ To retrain from scratch (downloads ~40 MB of OULAD into gitignored `data/raw/`):
 
 ## 3. The AI / data component
 
-**What it does:** right after the midsems, a gradient-boosting classifier predicts, for each student in a class, the probability of a **poor final result** (in OULAD: fail or withdraw, the analogue of a poor compre or an NC). It uses only what is known by the midsem: the **midsem score**, the other scores so far (quizzes, labs), attendance/engagement, its trend, on-time and missed submissions, and LMS activity — each as a percentile within the class. Quantile regressors (10th/50th/90th) predict the student's average on the remaining components. Because every feature is class-relative, the model trained on Open University students transfers to scoring a BITS class, and the what-if sliders re-rank the student against their own class and re-run the same model — nothing in the demo is canned.
+**What it does:** right after the midsems, a gradient-boosting classifier predicts, for each student in a class, the probability of a **poor final result** (in OULAD: fail or withdraw, the analogue of a poor end-sem result or an NC). It uses only what is known by the midsem: the **midsem score**, the other scores so far (quizzes, labs), attendance/engagement, its trend, on-time and missed submissions, and activity on the course website — each as a percentile within the class. Quantile regressors (10th/50th/90th) predict the student's average on the remaining components. Because every feature is class-relative, the model trained on Open University students transfers to scoring a BITS class, and the what-if sliders re-rank the student against their own class and re-run the same model — nothing in the demo is canned.
 
 **Why after the midsem:** before it there are too few graded components to say anything reliable. The data agrees: the midsem score is by far the strongest signal (permutation importance: AUC drop 0.120, vs 0.015 for the next feature).
 
@@ -86,7 +93,7 @@ To retrain from scratch (downloads ~40 MB of OULAD into gitignored `data/raw/`):
 | Predicted score on the remaining work | 2014J students with later scores | MAE (median) | **10.1 marks** | predict class median: 13.72 |
 | Fairness check | OULAD gender / disability | recall gap | gender 0.021 · disability 0.014 | — |
 | Reason classifier (Groq, openai/gpt-oss-120b) | 38 scripted check-in transcripts, all 5 categories | accuracy | **94.7%** (36/38) | offline keyword fallback: 86.8% |
-| Question tagger (Groq, openai/gpt-oss-120b) | ToC 2025-26 midsem, 15 questions with official CLO tags | agreement | **93.3%** (14/15); 96.7% marks-weighted | — |
+| Question tagger (Groq, openai/gpt-oss-120b) | ToC 2025-26 midsem, 15 questions with official course-learning-outcome (CLO) tags | agreement | **93.3%** (14/15); 96.7% marks-weighted | — |
 
 The rule baseline is what a department would do after midsems anyway: *flag anyone who failed (<40) or missed the midsem, or is in the bottom quartile of engagement.*
 
@@ -96,7 +103,7 @@ The rule baseline is what a department would do after midsems anyway: *flag anyo
 
 **Fairness:** on the held-out set the recall gap is 0.021 across gender (F 0.909 / M 0.930) and 0.014 across disability (N 0.920 / Y 0.934); the false-positive-rate gap across disability is 0.080 (students with disabilities get somewhat more check-in offers, which — given the intervention is an offer of help — we consider acceptable for a prototype but would calibrate per group in a pilot). Full numbers in `models/metrics.json`, surfaced in the app under **About the model**.
 
-**Honest limitations:** trained on OULAD (UK Open University distance-learning data), not BITS data; the "midsem" is proxied by the first TMA after the first third of the module and "poor final result" by fail/withdraw; grade bands under relative grading are estimates; the demo class is fully synthetic (`ml/make_demo_class.py`, fixed seed, dated 2 Nov 2026). Next step: a consented pilot with real LMS data.
+**Honest limitations:** trained on OULAD (UK Open University distance-learning data), not BITS data; the "midsem" is proxied by the first tutor-marked assignment (TMA) after the first third of the module and "poor final result" by fail/withdraw; grade bands under relative grading are estimates; the demo class is fully synthetic (`ml/make_demo_class.py`, fixed seed, dated 2 Nov 2026). Next step: a consented pilot with real LMS data.
 
 ## 4. Datasets, models, libraries and APIs
 | Resource | Use | Credit / licence |
