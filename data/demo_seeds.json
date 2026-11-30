@@ -1,0 +1,41 @@
+{
+  "_note": "Seeded check-in results used when DEMO_MODE=1 or ElevenLabs keys are missing, so the demo never depends on network luck. Clearly labelled as demo mode in the UI.",
+  "checkin_results": {
+    "s01": {
+      "status": "done",
+      "reason_category": "overload",
+      "secondary": ["topic_gap"],
+      "weak_topics": ["Pipeline data hazards & forwarding"],
+      "requested_help": "TA slot",
+      "summary": "Aisha says four midsems in one week is overwhelming and she has stopped keeping up. She is specifically lost on pipeline hazards and would take a TA slot before the midsem.",
+      "urgent": false,
+      "transcript": [
+        {"role": "agent", "text": "Hi Aisha, this is the Midsem Radar check-in assistant from your CS F342 Computer Architecture course team. It's a quick, friendly call, under two minutes, and completely optional. Is now an okay time?"},
+        {"role": "user", "text": "Yeah, now is fine."},
+        {"role": "agent", "text": "Great. How has the course been going for you lately?"},
+        {"role": "user", "text": "Honestly, it's a lot. I've got four midsems in one week and I'm completely lost on pipelining hazards."},
+        {"role": "agent", "text": "That week does look heavy. Is it mainly the clash of exams, or is there a topic you're stuck on?"},
+        {"role": "user", "text": "Both, really. The schedule is the big thing, but pipelining just isn't clicking."},
+        {"role": "agent", "text": "Understood. I can set up a TA consultation slot on pipelining before the midsem, and I can help you draft a request about the heavy week for your instructors to consider. You'll see both on your student app. Good luck — you've got this."}
+      ]
+    },
+    "default": {
+      "status": "done",
+      "reason_category": "topic_gap",
+      "secondary": [],
+      "weak_topics": [],
+      "requested_help": "TA slot",
+      "summary": "The student says the pace picked up recently and one or two topics have not clicked. They are open to a TA consultation slot before the midsem.",
+      "urgent": false,
+      "transcript": [
+        {"role": "agent", "text": "Hi, this is the Midsem Radar check-in assistant. It's a quick, optional call — is now an okay time?"},
+        {"role": "user", "text": "Sure."},
+        {"role": "agent", "text": "How has the course been going lately?"},
+        {"role": "user", "text": "Mostly fine, but the last few weeks moved fast and some of it hasn't really clicked."},
+        {"role": "agent", "text": "Thanks for being honest. Would a TA consultation slot on that topic help before the midsem?"},
+        {"role": "user", "text": "Yeah, that would help."},
+        {"role": "agent", "text": "Done — you'll see the slot on your student app. Good luck with the midsem week."}
+      ]
+    }
+  }
+}

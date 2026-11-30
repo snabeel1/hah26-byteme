@@ -1,0 +1,249 @@
+"""Midsem Radar API.
+
+DEMO_MODE=1 (or missing ElevenLabs keys) -> the check-in call returns a seeded result after a
+short "ringing" delay, so the whole demo runs offline. With keys set and DEMO_MODE=0 the call
+goes out through ElevenLabs/Twilio to the configured phone and the real analysis comes back.
+"""
+from __future__ import annotations
+
+import json
+import os
+import time
+from pathlib import Path
+
+from dotenv import load_dotenv
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+
+ROOT = Path(__file__).resolve().parents[1]
+load_dotenv(ROOT / ".env")
+
+from . import domain, llm, scoring  # noqa: E402  (need .env first)
+
+app = FastAPI(title="Midsem Radar API")
+app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"],
+                   allow_methods=["*"], allow_headers=["*"])
+
+SEEDS = json.loads((ROOT / "data" / "demo_seeds.json").read_text())
+CALLS: dict[str, dict] = {}  # student_id -> {mode, started, conversation_id?, result?}
+
+
+def demo_mode() -> bool:
+    if os.environ.get("DEMO_MODE") == "1":
+        return True
+    return not all(os.environ.get(k) for k in
+                   ["ELEVENLABS_API_KEY", "ELEVENLABS_AGENT_ID", "ELEVENLABS_AGENT_PHONE_NUMBER_ID"])
+
+
+def student_by_id(sid: str) -> dict:
+    for s in scoring.STUDENTS:
+        if s["id"] == sid:
+            return s
+    raise HTTPException(404, f"no student {sid}")
+
+
+def course_or_400(course: str) -> str:
+    if course not in scoring.COURSES:
+        raise HTTPException(400, f"unknown course {course}")
+    return course
+
+
+@app.get("/api/meta")
+def meta():
+    return {"as_of": scoring.AS_OF, "courses": scoring.COURSES,
+            "threshold": scoring.THRESHOLD, "demo_mode": demo_mode(),
+            "weeks_completed": scoring.WEEKS,
+            "synthetic_note": "All students are synthetic; the model is trained on OULAD (CC BY 4.0)."}
+
+
+@app.get("/api/class/{course}")
+def class_view(course: str):
+    course = course_or_400(course)
+    df = scoring.score_course(course)
+    out = []
+    for s in scoring.STUDENTS:
+        row = df[df.id == s["id"]].iloc[0]
+        risk = float(row.risk)
+        out.append({
+            "id": s["id"], "name": s["name"],
+            "risk": round(risk, 3),
+            "at_risk": bool(risk >= scoring.THRESHOLD),
+            "tier": "high" if risk >= 0.7 else "watch" if risk >= 0.3 else "ok",
+            "score_range": [round(float(row.score_lo)), round(float(row.score_mid)),
+                            round(float(row.score_hi))],
+            "reasons": scoring.reasons_for(s, course, row),
+            "checkin": CALLS.get(s["id"], {}).get("result"),
+        })
+    out.sort(key=lambda x: -x["risk"])
+    n_at_risk = sum(1 for x in out if x["at_risk"])
+    return {"course": course, "students": out, "n_at_risk": n_at_risk,
+            "clash": domain.detect_clashes()[0]}
+
+
+@app.get("/api/student/{sid}")
+def student_view(sid: str):
+    s = student_by_id(sid)
+    per_course = {}
+    for course in scoring.COURSES:
+        df = scoring.score_course(course)
+        row = df[df.id == sid].iloc[0]
+        c = s["courses"][course]
+        per_course[course] = {
+            "risk": round(float(row.risk), 3),
+            "at_risk": bool(row.risk >= scoring.THRESHOLD),
+            "score_range": [round(float(row.score_lo)), round(float(row.score_mid)),
+                            round(float(row.score_hi))],
+            "reasons": scoring.reasons_for(s, course, row),
+            "attendance_weekly": c["attendance_weekly"],
+            "lms_weekly": c["lms_weekly"],
+            "graded": c["graded"],
+            "on_time": c["on_time"], "missed": c["missed"],
+            "n_submissions_due": c["n_submissions_due"],
+            "weak_topics": scoring.weak_topics(s, course),
+        }
+    return {"id": sid, "name": s["name"], "courses": per_course,
+            "checkin": CALLS.get(sid, {}).get("result"),
+            "clashes": domain.detect_clashes()}
+
+
+class WhatIf(BaseModel):
+    course: str
+    future_attendance_pct: float = 80
+    next_quiz_pct: float | None = None
+    submissions_on_time: bool = True
+    lms_activity: float = 1.0
+
+
+@app.post("/api/whatif/{sid}")
+def whatif(sid: str, body: WhatIf):
+    student_by_id(sid)
+    return scoring.apply_whatif(course_or_400(body.course), sid, body.model_dump())
+
+
+@app.get("/api/clashes")
+def clashes():
+    return {"clashes": domain.detect_clashes(), "events": domain.all_events()}
+
+
+@app.get("/api/marks-at-stake/{sid}/{course}")
+def marks(sid: str, course: str):
+    out = domain.marks_at_stake(student_by_id(sid), course_or_400(course))
+    if out is None:
+        raise HTTPException(404, f"no past papers for {course}")
+    return out
+
+
+@app.get("/api/grade-forecast/{sid}/{course}")
+def forecast(sid: str, course: str):
+    course = course_or_400(course)
+    class_scores = [x["courses"][course]["mean_score"] for x in scoring.STUDENTS]
+    return domain.grade_forecast(student_by_id(sid), course, class_scores)
+
+
+@app.get("/api/metrics")
+def metrics():
+    out = json.loads((ROOT / "models" / "metrics.json").read_text())
+    reason_path = ROOT / "models" / "reason_metrics.json"
+    tagger_path = ROOT / "models" / "tagger_metrics.json"
+    if reason_path.exists():
+        out["reason_classifier"] = json.loads(reason_path.read_text())
+    if tagger_path.exists():
+        out["question_tagger"] = json.loads(tagger_path.read_text())
+    return out
+
+
+# ---------------------------------------------------------------- check-in call
+class CheckinStart(BaseModel):
+    course: str
+    to_number: str | None = None  # defaults to DEMO_STUDENT_PHONE from .env
+
+
+@app.post("/api/checkin/{sid}")
+def checkin_start(sid: str, body: CheckinStart):
+    s = student_by_id(sid)
+    course = course_or_400(body.course)
+    df = scoring.score_course(course)
+    row = df[df.id == sid].iloc[0]
+    weak = scoring.weak_topics(s, course)
+    clash = domain.detect_clashes()[0]
+    dyn = {
+        "student_name": s["name"],
+        "course": f"{course} {next(c['title'] for c in domain.SCHEDULE['courses'] if c['code'] == course)}",
+        "top_reasons": "; ".join(scoring.reasons_for(s, course, row)[:2]),
+        "heavy_week": f"{clash['window_start']} to {clash['window_end']}: {clash['note']}",
+        "weak_topic": weak[0]["topic"] if weak else "none in particular",
+    }
+    if demo_mode():
+        CALLS[sid] = {"mode": "demo", "started": time.time(), "dynamic_variables": dyn}
+        return {"mode": "demo", "status": "ringing",
+                "note": "DEMO MODE: seeded result will arrive in a few seconds"}
+    from . import elevenlabs_client as el
+    to = body.to_number or os.environ.get("DEMO_STUDENT_PHONE")
+    if not to:
+        raise HTTPException(400, "no destination number: set DEMO_STUDENT_PHONE in .env")
+    try:
+        resp = el.place_call(to, dyn)
+    except Exception as e:
+        raise HTTPException(502, f"ElevenLabs call failed: {e}")
+    CALLS[sid] = {"mode": "live", "started": time.time(),
+                  "conversation_id": resp.get("conversation_id"), "dynamic_variables": dyn}
+    return {"mode": "live", "status": "ringing", "conversation_id": resp.get("conversation_id")}
+
+
+@app.get("/api/checkin/{sid}/result")
+def checkin_result(sid: str):
+    call = CALLS.get(sid)
+    if not call:
+        raise HTTPException(404, "no call for this student")
+    if call.get("result"):
+        return {"status": "done", "result": call["result"]}
+
+    if call["mode"] == "demo":
+        if time.time() - call["started"] < 6:  # pretend it is ringing / talking
+            return {"status": "in-progress"}
+        seed = SEEDS["checkin_results"].get(sid) or SEEDS["checkin_results"]["default"]
+        result = {**seed, "mode": "demo", "next_action": llm.NEXT_ACTION[seed["reason_category"]]}
+        call["result"] = result
+        return {"status": "done", "result": result}
+
+    from . import elevenlabs_client as el
+    convo = el.get_conversation(call["conversation_id"])
+    if convo.get("status") not in ("done", "failed"):
+        return {"status": convo.get("status", "in-progress")}
+    if convo.get("status") == "failed":
+        return {"status": "failed"}
+    parsed = el.parse_result(convo)
+    # If the agent's analysis did not return a category, classify the transcript ourselves
+    if parsed["reason_category"] in (None, "", "other") and parsed["transcript"]:
+        text = "\n".join(f"{t['role']}: {t['text']}" for t in parsed["transcript"])
+        cls = llm.classify(text)
+        parsed["reason_category"] = cls["reason_category"]
+        parsed["secondary"] = cls.get("secondary", [])
+        parsed["urgent"] = parsed["urgent"] or cls.get("urgent", False)
+        if not parsed["summary"]:
+            parsed["summary"] = cls.get("summary")
+    parsed["mode"] = "live"
+    parsed["next_action"] = llm.NEXT_ACTION.get(parsed["reason_category"], llm.NEXT_ACTION["other"])
+    call["result"] = parsed
+    return {"status": "done", "result": parsed}
+
+
+class AdvocateReq(BaseModel):
+    course: str
+
+
+@app.post("/api/advocate/{sid}")
+def advocate(sid: str, body: AdvocateReq):
+    s = student_by_id(sid)
+    course = course_or_400(body.course)
+    clash = domain.detect_clashes()[0]
+    df = scoring.score_course(course)
+    row = df[df.id == sid].iloc[0]
+    evidence = scoring.reasons_for(s, course, row)[:2]
+    checkin = CALLS.get(sid, {}).get("result")
+    if checkin and checkin.get("summary"):
+        evidence.append(f"From my check-in call: {checkin['summary']}")
+    out = llm.advocate_draft(s["name"], course, clash, evidence)
+    out["note"] = "Draft only. The student reviews and sends it; nothing is sent automatically."
+    return out

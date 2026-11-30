@@ -63,14 +63,14 @@ def main() -> None:
 
     students = []
     for i in range(N):
-        ability = rng.beta(5, 2.2)            # most students are fine
-        engagement = clamp(0.35 * ability + 0.65 * rng.beta(4, 2))
-        trend = rng.normal(1.0, 0.18)         # <1 = fading since week 4
-        discipline = clamp(0.5 * engagement + 0.5 * rng.beta(5, 2))
+        ability = rng.beta(6, 2)              # most students are fine
+        engagement = clamp(0.35 * ability + 0.65 * rng.beta(5, 2))
+        trend = rng.normal(1.03, 0.15)        # <1 = fading since week 4
+        discipline = clamp(0.5 * engagement + 0.5 * rng.beta(6, 2))
 
         # A handful of archetypes to make the demo story crisp
         if i == 0:   # "Aisha": capable but overloaded, fading attendance, weak on pipelining
-            ability, engagement, trend, discipline = 0.62, 0.45, 0.62, 0.55
+            ability, engagement, trend, discipline = 0.66, 0.58, 0.76, 0.6
         elif i == 1:  # quietly disengaged everywhere
             ability, engagement, trend, discipline = 0.30, 0.22, 0.75, 0.35
         elif i == 2:  # strong but one bad quiz
@@ -99,12 +99,12 @@ def main() -> None:
                 score_frac = 0.38  # the one bad quiz
             quiz_score = round(score_frac * comp["out_of"], 1)
 
-            n_sub = 3  # tutorial/lab submissions due so far
+            n_sub = 5  # tutorial/lab submissions due so far
             p_on_time = clamp(discipline * c_trend)
             on_time = int(rng.binomial(n_sub, p_on_time))
             missed = int(rng.binomial(n_sub - on_time, 0.45)) if on_time < n_sub else 0
-            if i == 0 and course in ("CS F342", "CS F372"):
-                on_time, missed = 1, 2  # Aisha's two missed submissions
+            if i == 0 and course == "CS F342":
+                on_time, missed = 3, 2  # Aisha's two missed submissions in CA
 
             # weak topics: lower ability + course-specific noise; Aisha weak on pipelining
             weak = []

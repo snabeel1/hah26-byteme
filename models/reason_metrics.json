@@ -1,0 +1,42 @@
+{
+  "dataset": "38 scripted check-in transcripts written by the team, all 5 categories + mixed/tricky cases (data/checkin_transcripts.json)",
+  "keyword_fallback": {
+    "name": "keyword fallback",
+    "n": 38,
+    "accuracy": 0.8684,
+    "per_class_recall": {
+      "overload": 1.0,
+      "topic_gap": 0.889,
+      "health": 0.75,
+      "personal": 0.857,
+      "other": 0.8
+    },
+    "confusions": [
+      {
+        "id": "t15",
+        "label": "topic_gap",
+        "pred": "other"
+      },
+      {
+        "id": "t18",
+        "label": "health",
+        "pred": "other"
+      },
+      {
+        "id": "t23",
+        "label": "health",
+        "pred": "other"
+      },
+      {
+        "id": "t30",
+        "label": "personal",
+        "pred": "other"
+      },
+      {
+        "id": "t34",
+        "label": "other",
+        "pred": "overload"
+      }
+    ]
+  }
+}
