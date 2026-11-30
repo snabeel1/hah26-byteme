@@ -116,8 +116,8 @@ The rule baseline is what a department would do after midsems anyway: *flag anyo
 |---|---|
 | Nabeel | Voice check-in (ElevenLabs agent + outbound call), Self-Advocate, demo mode, GitHub |
 | Vishal | Risk model on OULAD, evaluation numbers, what-if API, fairness check, Marks at Stake, forecaster |
-| _Presenter 1_ | Pitch, demo, testing, README; plays the student on the live call |
-| _Presenter 2_ | Pitch, demo, deck, backup video |
+| Rithik Subramanium | Presenter 1: opens the pitch, AI/data and impact; plays the student on the live call; scripted check-in transcripts, testing |
+| Mohamed Muzammil | Presenter 2: runs the live demo; deck, backup video |
 
 **Privacy:** students opt in; risk is framed as an offer of help, never a label; only the student sees their own detail; nothing is sent without the student's review; no real student data anywhere in the repo.
 

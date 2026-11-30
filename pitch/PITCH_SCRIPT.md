@@ -3,6 +3,8 @@
 **Team ByteMe · Hack After Hours 2026 · EdTech / Future of Learning**
 Deck: `MidsemRadar_Pitch.pptx` (the same script is in each slide's speaker notes). PDF: `MidsemRadar_Pitch.pdf`.
 
+**Speakers:** P1 = **Rithik Subramanium** (opens, AI/data, impact, and plays Aisha on the call) · P2 = **Mohamed Muzammil** (runs the live demo) · Nabeel and Vishal handle the laptop, backend and judge questions on the tech.
+
 **One line:** *Early-warning systems tell universities who is struggling. Midsem Radar reads the midsem, finds out why, and fixes the weeks that are left.*
 
 Target: **about 4:55** for a 5-minute slot. Every slide builds itself automatically; presenters click only to move to the next slide.
@@ -59,8 +61,8 @@ See the run-sheet below. Spoken lines:
 - **Aisha:** "78% risk. Why? Her midsem was 25 out of 50, and the marks by topic show exactly where: single-cycle datapath. Attendance dropped after week 4, and she missed two tutorials.
 We don't just label her, we show her the way out." *(drag sliders: attendance 95%, next quiz 75%)* "The real model re-scores her against the whole class: 78 down to 59.
 But numbers don't tell us why. So we ask."
-- **Check-in call:** *(click "Check in with a call"; P1's phone rings on speaker)*
-  P1 as Aisha: *"Honestly, not great. I had four midsems in one week and I'm completely lost on pipelining hazards. And the compres are four in nine days again."*
+- **Check-in call:** *(click "Check in with a call"; Rithik's phone rings on speaker)*
+  Rithik as Aisha: *"Honestly, not great. I had four midsems in one week and I'm completely lost on pipelining hazards. And the compres are four in nine days again."*
   P2 while it processes: "That's an ElevenLabs voice agent calling from our Twilio number. It never mentions a risk score; it just asks what's getting in the way."
   When the card updates: "Overload plus topic gap. Next step: a TA slot on pipelining, and help asking for flexibility."
 - **Fix the weeks left:** "Compre Marks at Stake: past compre papers times her own topic scores. 21 of 80 compre marks are at stake on topics she's already been taught, and 44 more on topics still to come. The grade forecaster knows relative grading and the NC rule: a B is a big jump from her predicted score, a C is a stretch. And Self-Advocate drafts a polite, evidence-backed email that she reviews and sends herself."
@@ -90,7 +92,7 @@ We tune for recall on purpose: a missed student costs a failed course, a false a
 **30 minutes before**
 1. Backend: `.venv\Scripts\python -m uvicorn backend.app:app --port 8000` (live calls need ElevenLabs keys in `backend/keys.py`).
 2. Frontend: `cd frontend; npm run dev`, then open `http://localhost:5173/?course=CS+F342` full-screen, zoomed so the table is readable on the projector.
-3. P1's phone: charged, ringer **on**, not on Do Not Disturb, and its number set as `DEMO_STUDENT_PHONE`.
+3. Rithik's phone: charged, ringer **on**, not on Do Not Disturb, and its number set as `DEMO_STUDENT_PHONE`.
 4. Twilio: Geo permissions allow calling the UAE.
 5. Do one full rehearsal call. Restarting the backend clears the result.
 
@@ -98,7 +100,7 @@ We tune for recall on purpose: a missed student costs a failed course, a false a
 | Problem | Do this |
 |---|---|
 | Call doesn't ring / errors | Restart the backend with `$env:DEMO_MODE=1` set first: the call "rings" and returns the seeded result, badged DEMO MODE |
-| P1 hangs up early | The result comes back as "Other". Say "a short call gets tagged Other, so here's a full one" and use demo mode, or narrate slide 8 |
+| Rithik hangs up early | The result comes back as "Other". Say "a short call gets tagged Other, so here's a full one" and use demo mode, or narrate slide 8 |
 | No internet | Demo mode + the chat's offline fallback still work; Self-Advocate uses its template |
 | App won't load | Present slides 6–10; they are screenshots of the same app |
 

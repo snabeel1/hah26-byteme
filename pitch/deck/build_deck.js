@@ -245,8 +245,8 @@ async function build() {
     { text: ", and fix the weeks that are left.", options: { color: MUTED } },
   ], { x: 0.75, y: 3.35, w: 6.3, h: 1.4, fontSize: 21, lineSpacingMultiple: 1.15 }, ["float", 750, 700]);
   chip("Team ByteMe", 0.75, 5.15, 1.75, TEXT, ["zoom", 1100, 400]);
-  chip("Nabeel  ·  Vishal", 2.65, 5.15, 2.1, MUTED, ["zoom", 1250, 400], { bold: false });
-  notes(`[0:00 – 0:15] PRESENTER 1
+  chip("Nabeel  ·  Vishal  ·  Rithik  ·  Muzammil", 2.65, 5.15, 4.0, MUTED, ["zoom", 1250, 400], { bold: false });
+  notes(`[0:00 – 0:15] RITHIK
   "Hi, we're Team ByteMe, and this is Midsem Radar."
   (Let the radar sweep run for a beat.)
   "Early-warning systems tell universities WHO is struggling. We read the midsem, find out WHY, and fix the weeks that are left."
@@ -273,7 +273,7 @@ async function build() {
     { text: "4 in 9 days", options: { color: RED, bold: true } },
     { text: " (16–24 Dec).  And each professor only ever sees their own course.", options: { color: MUTED } },
   ], { x: 0.6, y: 5.15, w: 9.6, h: 0.9, fontSize: 20 }, ["float", 1900, 600]);
-  notes(`[0:15 – 0:40] PRESENTER 1
+  notes(`[0:15 – 0:40] RITHIK
   "Quick show of hands: who here has had three evaluations in one week?"
   (pause, hands go up)
   "This is real, from our own 2026-27 handouts: four midsems in five days, 19 to 23 October. And the compres? Four in nine days in December."
@@ -297,7 +297,7 @@ async function build() {
     text(h, { x: x + 0.35, y: y + 1.6, w: 3.15, h: 0.95, fontSize: 21, bold: true }, ["rise", d0 + 150, 500]);
     text(body, { x: x + 0.35, y: y + 2.6, w: 3.15, h: 1.6, fontSize: 15, color: MUTED, lineSpacingMultiple: 1.15 }, ["rise", d0 + 250, 500]);
   });
-  notes(`[0:40 – 1:05] PRESENTER 1
+  notes(`[0:40 – 1:05] RITHIK
   "Students fall behind quietly: a few missed classes, a weak quiz, a late submission."
   "Three problems: one, every professor sees just their course. Two, existing alert tools say WHO is at risk, never WHY, and overload needs very different help from a topic gap or a family problem. Three, timing. Before the midsem there's nothing graded worth predicting from."
   → click`);
@@ -340,7 +340,7 @@ async function build() {
     text(big, { x, y: 4.35, w: 3.8, h: 1.2, fontSize: 60, fontFace: LIGHT, color: col }, ["rise", d0, 550]);
     text(small, { x, y: 5.5, w: 3.6, h: 0.9, fontSize: 15, color: MUTED }, ["rise", d0 + 100, 500]);
   });
-  notes(`[1:05 – 1:25] PRESENTER 1
+  notes(`[1:05 – 1:25] RITHIK
   "So WHEN should you act? Not before the midsem: there's nothing to go on. Right after it."
   "By 2 November, about 35% of the grade is decided, and 65% is still open. And in the data we trained on, the midsem is by far the strongest signal: about ${MID_X} times any other feature."
   "That's the moment Midsem Radar is built for."
@@ -365,7 +365,7 @@ async function build() {
       { x: x + 0.35, y: y + 2.15, w: 3.15, h: 2.4, fontSize: 15, color: TEXT, paraSpaceAfter: 10 }, ["rise", d0 + 250, 500]);
     if (i < 2) shape(pres.ShapeType.chevron, { x: x + 3.82, y: y + 2.1, w: 0.26, h: 0.45, fill: { color: LINE } }, ["fade", d0 + 400, 300]);
   });
-  notes(`[1:25 – 1:40] PRESENTER 2
+  notes(`[1:25 – 1:40] MUZAMMIL
   "Midsem Radar does three things. It finds WHO, with a risk score and plain-English reasons. It asks WHY, with a real phone call. And it fixes the weeks that are left."
   "Let me show you."
   → SWITCH TO THE LIVE APP (slides 6–10 are the backup if anything misbehaves).`);
@@ -390,7 +390,7 @@ async function build() {
     text(h, { x: x + 0.7, y: y - 0.02, w: 3.0, h: 0.45, fontSize: 18, bold: true }, ["rise", d0 + 100, 450]);
     text(body, { x: x + 0.7, y: y + 0.45, w: 3.0, h: 0.95, fontSize: 14, color: MUTED }, ["rise", d0 + 180, 450]);
   });
-  notes(`[1:40 – 2:00] DEMO · PRESENTER 2 (live app; this slide is the backup)
+  notes(`[1:40 – 2:00] DEMO · MUZAMMIL (live app; this slide is the backup)
   "This is the professor's view for Computer Architecture on 2 November, right after the midsems."
   "Top: the next heavy window, across ALL four courses: four compres in nine days. 100% of the class sits all four."
   "Below, six students need attention, ranked by the risk of a poor final result. And every flag explains itself: midsem marks, attendance trend, missed work."
@@ -414,7 +414,7 @@ async function build() {
   text("59%", { x: px, y: 3.5, w: 2.2, h: 0.95, fontSize: 54, fontFace: LIGHT, color: AMBER }, ["zoom", 1900, 450]);
   text("Attend 95%, score 75% on the next quiz, hand tutorials in on time: re-scored live, against the whole class.",
     { x: px, y: 4.65, w: Math.max(W - px - 0.5, 1.8), h: 1.9, fontSize: 13, color: MUTED }, ["fade", 2200, 500]);
-  notes(`[2:00 – 2:25] DEMO · PRESENTER 2
+  notes(`[2:00 – 2:25] DEMO · MUZAMMIL
   "Aisha: 78% risk of a poor final result. Why? Her midsem was 25 out of 50, and the midsem marks by topic show exactly where: single-cycle datapath. Attendance dropped after week 4, and she missed two tutorials."
   "We don't just label her. We show her the way out: drag the sliders. Attend 95% for three weeks, 75% on the next quiz, hand tutorials in on time, and the REAL model re-scores her against the whole class: 78 down to 59."
   "But numbers don't tell us WHY. So we ask."`);
@@ -458,10 +458,10 @@ async function build() {
   });
   text("Tested end to end: during the build, the dashboard rang a teammate's phone and the result was back in 35 seconds.",
     { x: 5.0, y: 6.45, w: 7.6, h: 0.45, fontSize: 12, italic: true, color: DIM }, ["fade", 3300, 500]);
-  notes(`[2:25 – 2:55] DEMO · PRESENTER 2 + PRESENTER 1 (on speaker)
-  Click "Check in with a call". Presenter 1's phone rings ON SPEAKER.
-  Presenter 1, as Aisha: "Honestly, not great. I had four midsems in one week and I'm completely lost on pipelining hazards." Stay on the line until the agent wraps up (≈40 s). Do NOT hang up early: a call cut short comes back as "Other".
-  PRESENTER 2 while it processes: "That's an ElevenLabs voice agent, calling from our Twilio number. It never mentions a risk score. It just asks what's getting in the way."
+  notes(`[2:25 – 2:55] DEMO · MUZAMMIL + RITHIK (on speaker)
+  Click "Check in with a call". Rithik's phone rings ON SPEAKER.
+  Rithik, as Aisha: "Honestly, not great. I had four midsems in one week and I'm completely lost on pipelining hazards." Stay on the line until the agent wraps up (≈40 s). Do NOT hang up early: a call cut short comes back as "Other".
+  MUZAMMIL while it processes: "That's an ElevenLabs voice agent, calling from our Twilio number. It never mentions a risk score. It just asks what's getting in the way."
   When the card updates: "Overload plus topic gap. And the next step: a TA slot on pipelining, and help asking for flexibility."
   FALLBACK: if the call fails, restart the backend with DEMO_MODE=1, or narrate this slide.`);
 
@@ -483,7 +483,7 @@ async function build() {
     text(h, { x, y: 5.2, w: 3.85, h: 0.4, fontSize: 18, bold: true, color: col }, ["rise", d0 + 250, 450]);
     text(body, { x, y: 5.62, w: 3.85, h: 1.1, fontSize: 13, color: MUTED }, ["rise", d0 + 350, 450]);
   }
-  notes(`[2:55 – 3:15] DEMO · PRESENTER 2
+  notes(`[2:55 – 3:15] DEMO · MUZAMMIL
   "Now fix the weeks that are left. Compre Marks at Stake: past compre papers times HER OWN topic scores. 21 of 80 compre marks are at stake on topics she's already been taught, and 44 more are on topics still to come, so she can plan for them now."
   "The grade forecaster knows BITS relative grading and the NC rule: a B needs 86% on the rest, a big jump from her predicted score; a C is a stretch."
   "And Self-Advocate drafts a polite, evidence-backed request. She reviews it and sends it. Nothing goes out on its own."`);
@@ -507,7 +507,7 @@ async function build() {
     text([{ text: h + "  ", options: { bold: true, color: VIOLET } }, { text: body, options: { color: MUTED } }],
       { x: 5.75, y: 4.15 + i * 0.75, w: 6.9, h: 0.7, fontSize: 15 }, ["rise", 1700 + i * 250, 450]);
   });
-  notes(`[3:15 – 3:30] DEMO · PRESENTER 2
+  notes(`[3:15 – 3:30] DEMO · MUZAMMIL
   "And anyone can just ask. 'Which topics cost the most marks in the compre?' Radar Assistant answers from Aisha's own data, in about a second, and it has an offline fallback so it never stalls on stage."
   → back to the slides (or click to slide 11).`);
 
@@ -545,7 +545,7 @@ async function build() {
   anim(chartName, "wipe_up", 1000, 900);
   text(`OULAD (Open University, CC BY 4.0)  ·  temporal hold-out: train on 2013–2014B, test on 2014J (${N_TEST} students)  ·  predict fail or withdraw from what's known at the midsem  ·  gradient boosting with monotonic constraints`,
     { x: 5.6, y: 6.1, w: 7.1, h: 0.75, fontSize: 11, color: DIM }, ["fade", 1800, 500]);
-  notes(`[3:30 – 4:00] PRESENTER 1
+  notes(`[3:30 – 4:00] RITHIK
   "Is any of this real? The model is trained on the Open University dataset: ${N_ALL} real students, cut at the midsem, predicting whether they'll fail or withdraw."
   "We test on a later term it never saw: ${N_TEST} students. ROC-AUC ${M.roc_auc.toFixed(2)}. It catches ${pct(M.recall)}% of struggling students; the obvious rule, 'flag whoever failed the midsem', catches ${pct(RULE.recall)}%."
   "We tune for recall on purpose. A missed student costs a failed course. A false alarm costs one friendly phone call. And even flagging the same number of students as the rule, we catch more, with better precision."`);
@@ -569,7 +569,7 @@ async function build() {
     text(h, { x: x + 1.3, y: y + 0.38, w: 3.8, h: 0.5, fontSize: 20, bold: true }, ["rise", d0 + 200, 450]);
     text(body, { x: x + 1.3, y: y + 0.95, w: 3.75, h: 1.25, fontSize: 13.5, color: MUTED }, ["rise", d0 + 280, 450]);
   });
-  notes(`[4:00 – 4:15] PRESENTER 1
+  notes(`[4:00 – 4:15] RITHIK
   "We didn't stop at the model. Fairness: the recall gap is about two points across gender and one across disability."
   "The reason classifier gets 94.7% on 38 scripted calls. An AI question tagger matches the official CLO tags on 14 of 15 questions."
   "And privacy is built in: opt-in only, risk is an offer of help, never a label, and the student sends every email."`);
@@ -601,7 +601,7 @@ async function build() {
   [[8.55, 2.55], [8.55, 4.3]].forEach(([x, y], i) =>
     shape(pres.ShapeType.rightArrow, { x, y, w: 0.5, h: 0.35, fill: { color: LINE } }, ["wipe", 1450 + i * 150, 300]));
   chip("Every AI call has an offline fallback, switchable with DEMO_MODE=1", 6.0, 5.95, 6.7, GREEN, ["zoom", 2200, 450], { fontSize: 13 });
-  notes(`[OPTIONAL: skip in the 5-minute run; use in Q&A] PRESENTER 2
+  notes(`[OPTIONAL: skip in the 5-minute run; use in Q&A] MUZAMMIL
   "Under the hood: a scikit-learn model trained on OULAD, a FastAPI backend, a React dashboard, ElevenLabs and Twilio for the call, Groq for the language work."
   "And every external call has an offline fallback, so the demo never depends on luck."`);
 
@@ -628,7 +628,7 @@ async function build() {
     { text: "Feasible today: ", options: { bold: true, color: TEXT } },
     { text: "everything it needs (attendance, quiz and midsem marks, LMS logs, the evaluation calendar) already exists in every university's systems. No new data collection, just joining what's there.", options: { color: MUTED } },
   ], { x: 3.4, y: 5.25, w: 9.3, h: 1.2, fontSize: 16 }, ["float", 2300, 600]);
-  notes(`[4:15 – 4:45] PRESENTER 1
+  notes(`[4:15 – 4:45] RITHIK
   "Every university has a midsem, and a compre week. Everything Midsem Radar needs (attendance, marks, LMS logs, the calendar) already exists. No new data collection."
   "Next: a consented pilot with one BITS Dubai batch. Then an LMS plug-in for Moodle or Canvas, with WhatsApp nudges. And always: close the loop, by measuring whether the TA slot or the extension actually lifted the compre score."
   "And it doesn't replace counsellors. It gets students to them faster."
@@ -647,7 +647,7 @@ async function build() {
   ], { x: 0.4, y: 5.25, w: 12.5, h: 0.75, fontSize: 28, bold: true, align: "center" }, ["float", 700, 700]);
   text("Midsem Radar  ·  Team ByteMe  ·  github.com/snabeel1/hah26-byteme", { x: 0.6, y: 6.1, w: 12.1, h: 0.4, fontSize: 15, color: MUTED, align: "center" }, ["fade", 1300, 500]);
   text("Thank you. Questions?", { x: 0.6, y: 6.6, w: 12.1, h: 0.4, fontSize: 15, bold: true, color: BLUE, align: "center" }, ["fade", 1700, 500]);
-  notes(`[4:45 – 4:55] PRESENTER 1
+  notes(`[4:45 – 4:55] RITHIK
   "Midsem Radar. Read the midsem. Find out why. Fix the weeks that are left."
   "Thank you. We'd love your questions."
   (Leave this slide up during Q&A. Likely questions and answers are in pitch/PITCH_SCRIPT.md.)`);
