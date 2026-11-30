@@ -1,0 +1,114 @@
+{
+  "model": "Groq (openai/gpt-oss-120b)",
+  "paper": "CS F351 (ToC) 2025-26 midsem, official CLO tags from the marking scheme",
+  "n_questions": 15,
+  "agreement": 0.9333,
+  "marks_weighted_agreement": 0.9667,
+  "rows": [
+    {
+      "id": "S1-1",
+      "marks": 1,
+      "official": "CLO1",
+      "predicted": "CLO1",
+      "correct": true
+    },
+    {
+      "id": "S1-2",
+      "marks": 1,
+      "official": "CLO1",
+      "predicted": "CLO1",
+      "correct": true
+    },
+    {
+      "id": "S1-3",
+      "marks": 1,
+      "official": "CLO1",
+      "predicted": "CLO1",
+      "correct": true
+    },
+    {
+      "id": "S1-4",
+      "marks": 1,
+      "official": "CLO1",
+      "predicted": "CLO1",
+      "correct": true
+    },
+    {
+      "id": "S1-5",
+      "marks": 1,
+      "official": "CLO1",
+      "predicted": "CLO1",
+      "correct": true
+    },
+    {
+      "id": "S1-6",
+      "marks": 1,
+      "official": "CLO1",
+      "predicted": "CLO1",
+      "correct": true
+    },
+    {
+      "id": "S2",
+      "marks": 14,
+      "official": "CLO2",
+      "predicted": "CLO2",
+      "correct": true
+    },
+    {
+      "id": "B7",
+      "marks": 6,
+      "official": "CLO2",
+      "predicted": "CLO2",
+      "correct": true
+    },
+    {
+      "id": "B8",
+      "marks": 6,
+      "official": "CLO2",
+      "predicted": "CLO2",
+      "correct": true
+    },
+    {
+      "id": "B9a",
+      "marks": 2,
+      "official": "CLO2",
+      "predicted": "CLO1",
+      "correct": false
+    },
+    {
+      "id": "B9b",
+      "marks": 4,
+      "official": "CLO2",
+      "predicted": "CLO2",
+      "correct": true
+    },
+    {
+      "id": "B10a",
+      "marks": 3,
+      "official": "CLO2",
+      "predicted": "CLO2",
+      "correct": true
+    },
+    {
+      "id": "B10b",
+      "marks": 3,
+      "official": "CLO2",
+      "predicted": "CLO2",
+      "correct": true
+    },
+    {
+      "id": "C11",
+      "marks": 8,
+      "official": "CLO2",
+      "predicted": "CLO2",
+      "correct": true
+    },
+    {
+      "id": "C12",
+      "marks": 8,
+      "official": "CLO2",
+      "predicted": "CLO2",
+      "correct": true
+    }
+  ]
+}

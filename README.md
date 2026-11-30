@@ -80,8 +80,10 @@ To retrain from scratch (downloads ~40 MB of OULAD into gitignored `data/raw/`):
 | Same flag budget (3,064 flags) | same | recall | **0.825** | rule: 0.737 |
 | Predicted score range | 2014J students who sat the TMA | MAE (median) | **10.3 marks** | predict class median: 13.6 |
 | Fairness check | OULAD gender / disability | recall gap | gender 0.055 · disability 0.022 | — |
-| Reason classifier (offline fallback) | 38 scripted check-in transcripts, all 5 categories | accuracy | **86.8%** | — |
-| Question tagger (Groq LLM) | ToC 2025-26 midsem, official CLO tags | agreement | run `ml/eval_question_tagger.py` with a key | — |
+| Reason classifier (Groq, openai/gpt-oss-120b) | 38 scripted check-in transcripts, all 5 categories | accuracy | **94.7%** (36/38) | offline keyword fallback: 86.8% |
+| Question tagger (Groq, openai/gpt-oss-120b) | ToC 2025-26 midsem, 15 questions with official CLO tags | agreement | **93.3%** (14/15); 96.7% marks-weighted | — |
+
+**LLM evaluations:** both misses of the reason classifier are honest edge cases: a student taking extra tutoring work for money (labelled *personal*, predicted *overload*) and one who "lost motivation" (labelled *other*, predicted *personal*). The tagger's one miss (B9a, closure under reversal) went to CLO1, whose description literally mentions closure; the official tag is CLO2. Single runs at temperature 0; full outputs in `models/reason_metrics.json` and `models/tagger_metrics.json`.
 
 **Why recall over precision:** a missed struggling student costs a failed midsem; a false positive costs one friendly, optional phone call. We tuned the threshold for F2 (recall weighted double) and report that at the same flag budget as the rule baseline, the model still finds 82.5% of struggling students vs the rule's 73.7% — so the gain is real ranking skill, not just flagging more people.
 

@@ -38,5 +38,29 @@
         "pred": "overload"
       }
     ]
+  },
+  "llm": {
+    "name": "Groq (openai/gpt-oss-120b)",
+    "n": 38,
+    "accuracy": 0.9474,
+    "per_class_recall": {
+      "overload": 1.0,
+      "topic_gap": 1.0,
+      "health": 1.0,
+      "personal": 0.857,
+      "other": 0.8
+    },
+    "confusions": [
+      {
+        "id": "t28",
+        "label": "personal",
+        "pred": "overload"
+      },
+      {
+        "id": "t34",
+        "label": "other",
+        "pred": "personal"
+      }
+    ]
   }
 }
