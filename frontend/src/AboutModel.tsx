@@ -66,8 +66,8 @@ export function AboutModel({ onClose }: { onClose: () => void }) {
               <p className="m-0">
                 {m.reason_classifier.dataset}. Offline keyword fallback:{' '}
                 <b style={{ color: 'var(--text-primary)' }}>{Math.round(m.reason_classifier.keyword_fallback.accuracy * 100)}%</b>
-                {m.reason_classifier.claude && (
-                  <> · Claude: <b style={{ color: 'var(--text-primary)' }}>{Math.round(m.reason_classifier.claude.accuracy * 100)}%</b></>
+                {m.reason_classifier.llm && (
+                  <> · {m.reason_classifier.llm.name}: <b style={{ color: 'var(--text-primary)' }}>{Math.round(m.reason_classifier.llm.accuracy * 100)}%</b></>
                 )}
               </p>
             </div>

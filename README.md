@@ -19,7 +19,7 @@ OULAD (32k students) ──train──▶ risk model (gradient boosting, monoton
                                       │ scores
 data/demo_class.json (synthetic) ──▶  │                       ElevenLabs ConvAI + Twilio
 data/evaluation_schedule_2026-27 ──▶ FastAPI backend ◀──────▶ outbound check-in call
-data/past_papers_tagged.json    ──▶   │      │                Anthropic Claude (reason
+data/past_papers_tagged.json    ──▶   │      │                Groq LLM (reason
                                       ▼      ▼                classification, drafting)
                              React + Vite dashboard
             (risk radar · what-if · clash alert · Self-Advocate · marks at stake · forecaster)
@@ -55,10 +55,10 @@ To retrain from scratch (downloads ~40 MB of OULAD into gitignored `data/raw/`):
 .venv/Scripts/python ml/train_risk_model.py              # writes models/risk_model.joblib + metrics.json
 .venv/Scripts/python ml/make_demo_class.py               # regenerates the synthetic class
 .venv/Scripts/python ml/eval_reason_classifier.py        # reason-classifier numbers
-.venv/Scripts/python ml/eval_question_tagger.py          # needs ANTHROPIC_API_KEY
+.venv/Scripts/python ml/eval_question_tagger.py          # needs GROQ_API_KEY
 ```
 
-**Demo vs live mode.** `DEMO_MODE=1` (or missing keys) keeps everything offline: the check-in call "rings" and returns a seeded result, clearly badged *DEMO MODE* in the UI. With ElevenLabs keys set and `DEMO_MODE=0`, "Check in" places a real phone call to `DEMO_STUDENT_PHONE` through the ElevenLabs Conversational AI outbound-call API (Twilio), and the dashboard polls the conversations API for the transcript and analysis. Anthropic features (reason classification, Self-Advocate polish, question tagger) activate when `ANTHROPIC_API_KEY` is set and fall back to offline implementations otherwise.
+**Demo vs live mode.** `DEMO_MODE=1` (or missing keys) keeps everything offline: the check-in call "rings" and returns a seeded result, clearly badged *DEMO MODE* in the UI. With ElevenLabs keys set and `DEMO_MODE=0`, "Check in" places a real phone call to `DEMO_STUDENT_PHONE` through the ElevenLabs Conversational AI outbound-call API (Twilio), and the dashboard polls the conversations API for the transcript and analysis. LLM features (reason classification, Self-Advocate polish, question tagger) run on **Groq** when `GROQ_API_KEY` is set (model `openai/gpt-oss-120b` by default, override with `GROQ_MODEL`) and fall back to offline implementations otherwise: a keyword classifier and a fixed email template, both labelled in the UI.
 
 ## 3. The AI / data component
 
@@ -77,7 +77,7 @@ To retrain from scratch (downloads ~40 MB of OULAD into gitignored `data/raw/`):
 | Predicted score range | 2014J students who sat the TMA | MAE (median) | **10.3 marks** | predict class median: 13.6 |
 | Fairness check | OULAD gender / disability | recall gap | gender 0.055 · disability 0.022 | — |
 | Reason classifier (offline fallback) | 38 scripted check-in transcripts, all 5 categories | accuracy | **86.8%** | — |
-| Question tagger (Claude) | ToC 2025-26 midsem, official CLO tags | agreement | run `ml/eval_question_tagger.py` with a key | — |
+| Question tagger (Groq LLM) | ToC 2025-26 midsem, official CLO tags | agreement | run `ml/eval_question_tagger.py` with a key | — |
 
 **Why recall over precision:** a missed struggling student costs a failed midsem; a false positive costs one friendly, optional phone call. We tuned the threshold for F2 (recall weighted double) and report that at the same flag budget as the rule baseline, the model still finds 82.5% of struggling students vs the rule's 73.7% — so the gain is real ranking skill, not just flagging more people.
 
@@ -93,9 +93,9 @@ To retrain from scratch (downloads ~40 MB of OULAD into gitignored `data/raw/`):
 | BITS Pilani Dubai 2026-27 course handouts | Evaluation schedules, CLO maps (derived JSON only) | Used with team access; raw files not redistributed |
 | Past BITS papers (CA, OS, ToC) | Topic weightage (our own summaries only) | Raw papers not redistributed |
 | ElevenLabs Conversational AI + Twilio | Check-in phone calls | ElevenLabs / Twilio terms |
-| Anthropic Claude API (claude-haiku-5-5) | Reason classification, drafting, tagging | Anthropic terms |
+| Groq API (openai/gpt-oss-120b, Apache 2.0 weights) | Reason classification, drafting, tagging | Groq terms; model by OpenAI |
 | scikit-learn 1.6, pandas, numpy, pyarrow, pyreadr | Model + data pipeline | BSD/MIT-style |
-| FastAPI, uvicorn, httpx, python-dotenv, anthropic | Backend | MIT/BSD/Apache |
+| FastAPI, uvicorn, httpx, python-dotenv | Backend | MIT/BSD |
 | React 19, Vite 6, Tailwind 4, Recharts, lucide-react | Frontend | MIT/ISC |
 
 ## 5. Team ByteMe

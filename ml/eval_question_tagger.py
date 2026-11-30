@@ -1,12 +1,13 @@
 """AI question tagger: predict the CLO for each ToC 2025-26 midsem question, scored against
 the official CLO tags from the marking scheme (the ground truth in past_papers_tagged.json).
 
-Needs ANTHROPIC_API_KEY. Writes models/tagger_metrics.json.
+Uses the Groq LLM from backend/llm.py, so it needs GROQ_API_KEY.
+Writes models/tagger_metrics.json.
 """
 from __future__ import annotations
 
 import json
-import re
+import os
 import sys
 from pathlib import Path
 
@@ -17,34 +18,28 @@ from dotenv import load_dotenv  # noqa: E402
 
 load_dotenv(ROOT / ".env")
 
-import anthropic  # noqa: E402
+from backend import llm  # noqa: E402
 
-MODEL = "claude-haiku-5-5"
-
-PAPERS = json.loads((ROOT / "data" / "past_papers_tagged.json").read_text())["papers"]
-SCHEDULE = json.loads((ROOT / "data" / "evaluation_schedule_2026-27.json").read_text())
+PAPERS = json.loads((ROOT / "data" / "past_papers_tagged.json").read_text(encoding="utf-8"))["papers"]
+SCHEDULE = json.loads((ROOT / "data" / "evaluation_schedule_2026-27.json").read_text(encoding="utf-8"))
 
 
 def main() -> None:
+    if not os.environ.get("GROQ_API_KEY"):
+        sys.exit("GROQ_API_KEY not set: add it to .env first")
     paper = next(p for p in PAPERS if p["course"] == "CS F351" and p["component"] == "Midsem"
                  and p["year"] == "2025-26")
     questions = [q for q in paper["questions"] if q.get("official_clo")]
     clos = next(c for c in SCHEDULE["courses"] if c["code"] == "CS F351")["clos"]
     clo_text = "\n".join(f"{k}: {v}" for k, v in clos.items())
 
-    client = anthropic.Anthropic()
+    system = ("You map exam questions to Course Learning Outcomes (CLOs) for a Theory of "
+              "Computation course. The CLOs are:\n" + clo_text +
+              "\nReply with a single JSON object only: map each question id to its single most "
+              'fitting CLO id, e.g. {"S1-1": "CLO1"}.')
     listing = "\n".join(f"{q['id']}: ({q['marks']} marks, topic: {q['topic']}) {q['summary']}"
                         for q in questions)
-    msg = client.messages.create(
-        model=MODEL, max_tokens=800,
-        system=("You map exam questions to Course Learning Outcomes (CLOs) for a Theory of "
-                "Computation course. The CLOs are:\n" + clo_text +
-                "\nReply with JSON only: an object mapping each question id to its single most "
-                "fitting CLO id (e.g. {\"S1-1\": \"CLO1\"})."),
-        messages=[{"role": "user", "content": listing}],
-    )
-    raw = msg.content[0].text
-    preds = json.loads(re.search(r"\{.*\}", raw, re.S).group(0))
+    preds = llm.parse_json(llm.groq_chat(system, listing, max_tokens=2000))
 
     rows, correct, marks_correct, total_marks = [], 0, 0, 0
     for q in questions:
@@ -58,7 +53,7 @@ def main() -> None:
         print(f"{q['id']:>5} official={q['official_clo']} pred={pred} {'OK' if ok else 'X'}")
 
     out = {
-        "model": MODEL,
+        "model": f"Groq ({llm.model_name()})",
         "paper": "CS F351 (ToC) 2025-26 midsem, official CLO tags from the marking scheme",
         "n_questions": len(questions),
         "agreement": round(correct / len(questions), 4),

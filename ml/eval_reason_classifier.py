@@ -1,7 +1,7 @@
 """Evaluate the reason classifier on the scripted check-in transcripts.
 
-Always evaluates the offline keyword fallback. If ANTHROPIC_API_KEY is set, also evaluates
-the Claude classifier (the one the live path uses). Writes models/reason_metrics.json.
+Always evaluates the offline keyword fallback. If GROQ_API_KEY is set, also evaluates the
+Groq LLM classifier (the one the live path uses). Writes models/reason_metrics.json.
 """
 from __future__ import annotations
 
@@ -50,10 +50,10 @@ def main() -> None:
     out = {"dataset": "38 scripted check-in transcripts written by the team, all 5 categories "
                        "+ mixed/tricky cases (data/checkin_transcripts.json)"}
     out["keyword_fallback"] = evaluate(llm.classify_keywords, "keyword fallback")
-    if os.environ.get("ANTHROPIC_API_KEY"):
-        out["claude"] = evaluate(lambda t: llm.classify_claude(t), f"Claude ({llm.MODEL})")
+    if os.environ.get("GROQ_API_KEY"):
+        out["llm"] = evaluate(llm.classify_llm, f"Groq ({llm.model_name()})")
     else:
-        print("ANTHROPIC_API_KEY not set: skipping the Claude classifier run")
+        print("GROQ_API_KEY not set: skipping the LLM classifier run")
     (ROOT / "models" / "reason_metrics.json").write_text(json.dumps(out, indent=2))
     print("wrote models/reason_metrics.json")
 
