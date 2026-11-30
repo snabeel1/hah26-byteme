@@ -16,6 +16,10 @@ export interface Clash {
   window_end: string
   events: { course: string; name: string; date: string; weight_pct: number }[]
   n_events: number
+  span_days: number
+  label: string
+  kind_label: string
+  weight_range: string
   total_weight_pct: number
   class_share_pct: number
   note: string
@@ -26,6 +30,8 @@ export interface ClassView {
   students: ClassStudent[]
   n_at_risk: number
   clash: Clash
+  clashes: Clash[]
+  past_clash: Clash | null
 }
 
 export interface CourseDetail {
@@ -35,7 +41,8 @@ export interface CourseDetail {
   reasons: string[]
   attendance_weekly: number[]
   lms_weekly: number[]
-  graded: { name: string; weight_pct: number; out_of: number; score: number }[]
+  graded: { name: string; weight_pct: number; out_of: number; score: number; kind: string }[]
+  midsem_by_topic: { topic: string; marks: number; out_of: number }[]
   on_time: number
   missed: number
   n_submissions_due: number
@@ -72,14 +79,21 @@ export interface CheckinResult {
 
 export interface MarksAtStake {
   course: string
-  midsem_total_marks: number
-  midsem_weight_pct: number
+  compre_total_marks: number
+  compre_weight_pct: number
+  compre_date: string | null
   based_on: string[]
   headline: string | null
-  topics: {
-    topic: string; avg_share_pct: number; expected_marks: number
-    proficiency: number | null; marks_at_stake: number | null; n_papers: number
-  }[]
+  at_stake_total: number
+  still_to_learn_marks: number
+  still_to_learn_share_pct: number
+  topics: MarksTopic[]
+  still_to_learn: MarksTopic[]
+}
+
+export interface MarksTopic {
+  topic: string; avg_share_pct: number; expected_marks: number; assessed_in: string | null
+  proficiency: number | null; marks_at_stake: number | null; n_papers: number
 }
 
 export interface GradeForecast {
@@ -89,7 +103,8 @@ export interface GradeForecast {
   remaining: { name: string; weight_pct: number; date: string | null }[]
   remaining_weight_pct: number
   projected_class_median_total: number
-  bands: { grade: string; needed_avg_pct_remaining: number; reachable: boolean }[]
+  predicted_remaining_pct: [number, number, number] | null
+  bands: { grade: string; needed_avg_pct_remaining: number; reachable: boolean; status: string | null }[]
   nc_floor_avg_pct_remaining: number
   nc_rule: string
   method_note: string

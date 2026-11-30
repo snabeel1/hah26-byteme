@@ -45,7 +45,7 @@ export function StudentDetail({ id, course, demoMode, onBack }:
           <h1 className="m-0 text-2xl font-bold">{sv.name}</h1>
           <div className="mt-1 flex items-center gap-3">
             <TierChip tier={tier} />
-            <span style={{ color: 'var(--text-muted)' }}>{course} · risk {Math.round(c.risk * 100)}%</span>
+            <span style={{ color: 'var(--text-muted)' }}>{course} · risk of a poor final result {Math.round(c.risk * 100)}%</span>
           </div>
         </div>
         <div className="flex gap-2">
@@ -62,7 +62,7 @@ export function StudentDetail({ id, course, demoMode, onBack }:
       </div>
 
       <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4 mt-5">
-        <Section title="Why the model is concerned">
+        <Section title="What the midsem tells us">
           <ul className="m-0 pl-0 list-none flex flex-col gap-2">
             {c.reasons.map(r => (
               <li key={r} className="flex items-start gap-2" style={{ color: 'var(--text-secondary)' }}>
@@ -70,19 +70,21 @@ export function StudentDetail({ id, course, demoMode, onBack }:
               </li>
             ))}
           </ul>
+          <MidsemTopics topics={c.midsem_by_topic} />
           <div className="mt-4 flex items-center justify-between">
             <div>
               <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>Attendance by week</div>
               <Sparkline values={c.attendance_weekly} />
             </div>
             <div className="text-right">
-              <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>Predicted midsem score</div>
+              <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>Predicted avg on the rest of the course</div>
               <RangeBar range={c.score_range} />
             </div>
           </div>
         </Section>
 
-        <WhatIf id={id} course={course} baseRisk={c.risk} baseRange={c.score_range} graded={c.graded[0]} />
+        <WhatIf id={id} course={course} baseRisk={c.risk} baseRange={c.score_range}
+          graded={c.graded.find(g => g.kind === 'midsem') ?? c.graded[0]} />
         <Checkin id={id} course={course} demoMode={demoMode} existing={sv.checkin} />
         <Advocate id={id} course={course} />
         {marks && <Marks marks={marks} />}
@@ -121,13 +123,13 @@ function WhatIf({ id, course, baseRisk, baseRange, graded }: {
   return (
     <Section title="What-if simulator" right={<Sparkles size={15} style={{ color: 'var(--series-1)' }} />}>
       <div className="flex flex-col gap-3">
-        <Slider label={`Attend ${att}% of the next two weeks`} value={att} min={0} max={100} onChange={setAtt} />
-        <Slider label={`Next quiz: ${Math.round(quiz)}%`} value={quiz} min={0} max={100} onChange={setQuiz} />
+        <Slider label={`Attend ${att}% of classes for the next three weeks`} value={att} min={0} max={100} onChange={setAtt} />
+        <Slider label={`Next quiz or lab: ${Math.round(quiz)}%`} value={quiz} min={0} max={100} onChange={setQuiz} />
         <Slider label={`LMS activity ×${lms.toFixed(1)}`} value={lms * 50} min={0} max={100}
           onChange={v => setLms(Math.round(v / 5) / 10)} />
         <label className="flex items-center gap-2 cursor-pointer" style={{ color: 'var(--text-secondary)' }}>
           <input type="checkbox" checked={onTime} onChange={e => setOnTime(e.target.checked)} />
-          Submit the next two pieces of work on time
+          Submit the next three tutorials on time
         </label>
       </div>
       <div className="mt-4 flex items-center gap-4">
@@ -145,14 +147,45 @@ function WhatIf({ id, course, baseRisk, baseRange, graded }: {
           </div>
         </div>
         <div className="text-right">
-          <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>predicted score</div>
+          <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>predicted avg, rest</div>
           <RangeBar range={range} w={170} />
         </div>
       </div>
       <div className="mt-2 text-xs" style={{ color: 'var(--text-muted)' }}>
-        Re-scored live by the same model, against the whole class. {graded.name} so far: {graded.score}/{graded.out_of}.
+        Re-scored live by the same model, against the whole class. The midsem ({graded.score}/{graded.out_of}) is done; the rest is still open.
       </div>
     </Section>
+  )
+}
+
+const STATUS_COLOR: Record<string, string> = {
+  'on track': 'var(--status-good)', stretch: 'var(--status-warning)',
+  'big jump': 'var(--status-serious)', 'out of reach': 'var(--text-muted)',
+}
+
+/** Midsem marks per topic: thin bars, weakest first, so the weak topics are obvious. */
+function MidsemTopics({ topics }: { topics: { topic: string; marks: number; out_of: number }[] }) {
+  if (!topics?.length) return null
+  const sorted = [...topics].sort((a, b) => a.marks / a.out_of - b.marks / b.out_of)
+  return (
+    <div className="mt-4">
+      <div className="text-xs mb-2" style={{ color: 'var(--text-muted)' }}>Midsem marks by topic</div>
+      <div className="flex flex-col gap-1.5">
+        {sorted.map(t => {
+          const pct = t.marks / t.out_of
+          return (
+            <div key={t.topic} className="flex items-center gap-2 text-xs" title={`${t.marks}/${t.out_of}`}>
+              <span className="truncate" style={{ width: 150, color: 'var(--text-secondary)' }}>{t.topic}</span>
+              <div className="flex-1" style={{ height: 6, borderRadius: 4, background: 'var(--surface-3)' }}>
+                <div style={{ width: `${pct * 100}%`, height: 6, borderRadius: 4,
+                  background: pct < 0.45 ? 'var(--status-critical)' : pct < 0.6 ? 'var(--status-warning)' : 'var(--series-1)' }} />
+              </div>
+              <span className="tabular-nums" style={{ width: 52, textAlign: 'right', color: 'var(--text-primary)' }}>{t.marks}/{t.out_of}</span>
+            </div>
+          )
+        })}
+      </div>
+    </div>
   )
 }
 
@@ -321,8 +354,11 @@ function Marks({ marks }: { marks: MarksAtStake }) {
   const ranked = marks.topics.filter(t => t.marks_at_stake !== null)
   const max = Math.max(...ranked.map(t => t.marks_at_stake!), 1)
   return (
-    <Section title="Marks at stake" right={<Target size={15} style={{ color: 'var(--series-2)' }} />}>
-      {marks.headline && <p className="mt-0 font-semibold">{marks.headline}</p>}
+    <Section title="Compre marks at stake" right={<Target size={15} style={{ color: 'var(--series-2)' }} />}>
+      <div className="flex items-baseline gap-2 mb-1">
+        <span className="text-3xl font-bold tabular-nums" style={{ color: 'var(--series-2)' }}>{Math.round(marks.at_stake_total)}</span>
+        <span style={{ color: 'var(--text-secondary)' }}>of {marks.compre_total_marks} compre marks at stake on topics already taught</span>
+      </div>
       <div className="flex flex-col gap-2.5">
         {ranked.slice(0, 5).map(t => (
           <div key={t.topic}>
@@ -337,13 +373,23 @@ function Marks({ marks }: { marks: MarksAtStake }) {
               }} />
             </div>
             <div className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
-              {t.avg_share_pct}% of past midsems · proficiency {Math.round((t.proficiency ?? 0) * 100)}%
+              {t.avg_share_pct}% of past compres · your {t.assessed_in === 'midsem' ? 'midsem' : 'tutorial'} score {Math.round((t.proficiency ?? 0) * 100)}%
             </div>
           </div>
         ))}
       </div>
+      {marks.still_to_learn.length > 0 && (
+        <div className="mt-3 p-3 rounded-lg" style={{ background: 'var(--surface-2)' }}>
+          <div className="text-sm"><b>Still to come: {Math.round(marks.still_to_learn_marks)} marks</b>
+            <span style={{ color: 'var(--text-secondary)' }}> ({Math.round(marks.still_to_learn_share_pct)}% of past compres) on topics taught after the midsem:</span>
+          </div>
+          <div className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
+            {marks.still_to_learn.map(t => `${t.topic} (${Math.round(t.avg_share_pct)}%)`).join(' · ')}
+          </div>
+        </div>
+      )}
       <div className="mt-3 text-xs" style={{ color: 'var(--text-muted)' }}>
-        Past-paper weightage ({marks.based_on.join(', ')}) × this student's weak topics, out of {marks.midsem_total_marks} marks.
+        Past compre weightage ({marks.based_on.join(', ')}) × this student's own midsem and tutorial scores per topic, out of {marks.compre_total_marks}.
       </div>
     </Section>
   )
@@ -353,16 +399,19 @@ function Marks({ marks }: { marks: MarksAtStake }) {
 function Forecast({ f }: { f: GradeForecast }) {
   return (
     <Section title="Grade forecaster" right={<GraduationCap size={15} style={{ color: 'var(--series-3)' }} />}>
-      <div className="flex items-center gap-2 mb-3" style={{ color: 'var(--text-secondary)' }}>
-        <Clock size={14} />
-        {f.completed_weight_pct}% of the grade done · {f.remaining_weight_pct}% still to play for
-        ({f.remaining.map(r => r.name).join(', ')})
+      <div className="flex items-start gap-2 mb-3" style={{ color: 'var(--text-secondary)' }}>
+        <Clock size={14} style={{ marginTop: 3, flexShrink: 0 }} />
+        <span>
+          {f.completed_weight_pct}% of the grade done · {f.remaining_weight_pct}% still to play for
+          ({f.remaining.map(r => r.name).join(', ')}){f.predicted_remaining_pct && <> · predicted avg on the rest: <b style={{ color: 'var(--text-primary)' }}>{f.predicted_remaining_pct[1]}%</b></>}
+        </span>
       </div>
       <table className="w-full text-sm border-collapse">
         <thead>
           <tr style={{ color: 'var(--text-muted)', fontSize: 11, textTransform: 'uppercase' }}>
             <th className="text-left py-1 font-semibold">Grade band*</th>
-            <th className="text-right py-1 font-semibold">Needed avg on remaining work</th>
+            <th className="text-right py-1 font-semibold">Needed avg on the rest</th>
+            <th className="text-right py-1 font-semibold">vs predicted</th>
           </tr>
         </thead>
         <tbody>
@@ -371,7 +420,14 @@ function Forecast({ f }: { f: GradeForecast }) {
               <td className="py-1.5 font-semibold">{b.grade}</td>
               <td className="py-1.5 text-right tabular-nums"
                 style={{ color: b.reachable ? 'var(--text-primary)' : 'var(--text-muted)' }}>
-                {b.reachable ? `${b.needed_avg_pct_remaining}%` : 'out of reach'}
+                {b.reachable ? `${b.needed_avg_pct_remaining}%` : '—'}
+              </td>
+              <td className="py-1.5 pl-3 text-right">
+                {b.status && (
+                  <span className="chip" style={{ background: 'var(--surface-2)', color: STATUS_COLOR[b.status] ?? 'var(--text-muted)' }}>
+                    {b.status}
+                  </span>
+                )}
               </td>
             </tr>
           ))}
@@ -380,6 +436,7 @@ function Forecast({ f }: { f: GradeForecast }) {
             <td className="py-1.5 text-right tabular-nums" style={{ color: 'var(--status-critical)' }}>
               stay above {f.nc_floor_avg_pct_remaining}%
             </td>
+            <td />
           </tr>
         </tbody>
       </table>

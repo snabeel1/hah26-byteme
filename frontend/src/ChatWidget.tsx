@@ -6,11 +6,11 @@ type Msg = { role: 'user' | 'assistant'; content: string; method?: string }
 const CLASS_PROMPTS = [
   'Who needs help first this week?',
   'What is the most common reason students are struggling?',
-  'How bad is the 19–23 Oct week for my class?',
+  'How heavy is the compre window for my class?',
 ]
 const STUDENT_PROMPTS = [
   'Why is the risk this high?',
-  'Which topics should be revised first?',
+  'Which topics cost the most marks in the compre?',
   'What do I need in the remaining work for a B?',
   'Should I ask for an extension?',
 ]

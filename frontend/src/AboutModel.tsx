@@ -85,7 +85,7 @@ export function AboutModel({ onClose }: { onClose: () => void }) {
           )}
 
           <div>
-            <h3 className="mt-0 mb-2 text-[13px] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Predicted score range</h3>
+            <h3 className="mt-0 mb-2 text-[13px] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Predicted score on the rest of the course</h3>
             <p className="m-0">
               Quantile models (10th/50th/90th). Median prediction off by {m.score_range.mae_median} marks on average
               (always predicting the class median: {m.score_range.mae_predict_class_median});

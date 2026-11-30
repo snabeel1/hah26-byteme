@@ -140,18 +140,18 @@ def advocate_template(student_name: str, course: str, clash: dict, evidence: lis
     lines ="\n".join(f"  • {e['course']} {e['name']} ({e['weight_pct']}%) on {e['date']}"
                       for e in clash["events"])
     ev = "\n".join(f"  • {x}" for x in evidence) if evidence else "  • (add your own context here)"
-    return f"""Subject: Request regarding the {course} midsem week ({clash['window_start']} to {clash['window_end']})
+    return f"""Subject: Request regarding the week of {clash['window_start']} to {clash['window_end']} ({course})
 
 Dear Professor,
 
-I am writing about the evaluation schedule in the week of {clash['window_start']}. According to the published handouts, I have {clash['n_events']} evaluations worth {clash['total_weight_pct']}% of my total grade within {days} days:
+I am writing about the evaluation schedule from {clash['window_start']} to {clash['window_end']}. According to the published handouts, I have {clash['n_events']} evaluations within {days} days, each worth {clash['weight_range']} of its course grade:
 
 {lines}
 
 Alongside this, in {course} specifically:
 {ev}
 
-I want to do well in this course, and I would be grateful if you could consider either a short extension on the submission components that week, or guidance on how best to prioritise. I am not asking for any change to the exam itself, and I understand if the schedule cannot move.
+My midsem did not go the way I wanted, and I want to recover in this course. I would be grateful if you could consider a short extension on any submission due around that window, or guidance on how best to prioritise the remaining components. I am not asking for any change to the exams themselves, and I understand if the schedule cannot move.
 
 Thank you for your time and for considering this.
 

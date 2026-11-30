@@ -1,0 +1,10 @@
+{
+  "name": "midsem-radar-deck",
+  "private": true,
+  "description": "Builds pitch/MidsemRadar_Pitch.pptx (node build_deck.js && python animate.py)",
+  "scripts": { "build": "node build_deck.js" },
+  "dependencies": {
+    "pptxgenjs": "3.12.0",
+    "sharp": "0.33.5"
+  }
+}

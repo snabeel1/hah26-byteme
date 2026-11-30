@@ -28,16 +28,21 @@ export function Dashboard({ course, onOpenStudent }:
         <AlertTriangle size={22} style={{ color: 'var(--status-serious)', marginTop: 2 }} />
         <div className="flex-1">
           <div className="font-bold text-[15px]" style={{ color: 'var(--text-primary)' }}>
-            Heavy week ahead: {clash.n_events} evaluations in 5 days ({fmtDate(clash.window_start)} – {fmtDate(clash.window_end)})
+            Heavy window ahead: {clash.label} ({fmtDate(clash.window_start)} – {fmtDate(clash.window_end)})
           </div>
           <div className="mt-1" style={{ color: 'var(--text-secondary)' }}>
-            {clash.class_share_pct}% of this class has {clash.n_events - 1}+ other evaluations that week —
-            {' '}{clash.total_weight_pct}% of their total grade is on the line.
+            {clash.class_share_pct}% of this class sits all {clash.n_events}, each worth {clash.weight_range} of its course grade.
+            {view.past_clash && <> They just came through {view.past_clash.label}, and the midsem results are in.</>}
           </div>
           <div className="mt-2 flex flex-wrap gap-2">
             {clash.events.map(e => (
               <span key={e.course + e.name} className="chip" style={{ background: 'var(--surface-2)', color: 'var(--text-secondary)' }}>
                 <CalendarRange size={12} /> {e.course} {e.name} · {e.weight_pct}% · {fmtDate(e.date)}
+              </span>
+            ))}
+            {view.clashes.slice(1, 2).map(c => (
+              <span key={c.window_start} className="chip" style={{ background: 'var(--surface-2)', color: 'var(--status-warning)' }}>
+                Also ahead: {c.label} ({fmtDate(c.window_start)} – {fmtDate(c.window_end)})
               </span>
             ))}
           </div>
@@ -61,9 +66,9 @@ export function Dashboard({ course, onOpenStudent }:
           <thead>
             <tr style={{ color: 'var(--text-muted)', fontSize: 12, textTransform: 'uppercase', letterSpacing: '.04em' }}>
               <th className="text-left px-4 py-3 font-semibold">Student</th>
-              <th className="text-left px-4 py-3 font-semibold">Risk of a poor midsem</th>
+              <th className="text-left px-4 py-3 font-semibold">Risk of a poor final result</th>
               <th className="text-left px-4 py-3 font-semibold hidden md:table-cell">Why</th>
-              <th className="text-left px-4 py-3 font-semibold">Predicted score</th>
+              <th className="text-left px-4 py-3 font-semibold">Predicted avg, rest of course</th>
               <th className="px-2" />
             </tr>
           </thead>

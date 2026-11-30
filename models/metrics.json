@@ -1,7 +1,8 @@
 {
-  "generated_at": "2026-11-30T18:42:40+00:00",
+  "generated_at": "2026-11-30T19:36:40+00:00",
   "dataset": "OULAD (Kuzilek et al. 2017, CC BY 4.0)",
-  "task": "Predict a poor 'midsem' (first TMA after the first third of the module: score < 40 or not submitted) using only data available by the end of the first third.",
+  "task": "Right after the midsem (first TMA after the first third of the module, 34-49% of the way through), predict a poor final result (fail or withdraw) using only data available by then.",
+  "score_range_target": "average score on the assessments after the midsem (TMAs, quizzes, exam)",
   "split": {
     "train_presentations": [
       "2013B",
@@ -9,117 +10,118 @@
       "2014B"
     ],
     "test_presentation": "2014J",
-    "n_train": 17186,
-    "n_test": 8534,
+    "n_train": 16919,
+    "n_test": 8344,
     "n_train_module_presentations": 15,
     "n_test_module_presentations": 7,
-    "poor_rate_train": 0.2958,
-    "poor_rate_test": 0.2504
+    "poor_rate_train": 0.4133,
+    "poor_rate_test": 0.346
   },
   "features": {
+    "mid_pct": "Midsem score (percentile in class)",
     "att_pct": "Attendance / regular engagement (percentile in class)",
     "trend_pct": "Recent vs early engagement (percentile in class)",
-    "score_pct": "Quiz / assessment scores so far (percentile in class)",
+    "score_pct": "Other scores so far: quizzes, labs (percentile in class)",
     "on_time_frac": "Share of submissions on time",
     "missed_frac": "Share of submissions missed",
     "lms_pct": "LMS activity (percentile in class)"
   },
-  "threshold": 0.14,
+  "threshold": 0.16,
   "threshold_rule": "maximise F2 on grouped 5-fold out-of-fold predictions (training presentations only)",
   "model": {
     "name": "Gradient boosting (HistGradientBoostingClassifier, monotonic constraints)",
-    "roc_auc": 0.8953,
-    "pr_auc": 0.81,
-    "f1": 0.5971,
-    "f2": 0.7508,
-    "recall": 0.9064,
-    "precision": 0.4452,
-    "flag_rate": 0.5098,
-    "brier": 0.0982
+    "roc_auc": 0.8789,
+    "pr_auc": 0.8431,
+    "f1": 0.6567,
+    "f2": 0.7935,
+    "recall": 0.9214,
+    "precision": 0.5102,
+    "flag_rate": 0.6249,
+    "brier": 0.1251
   },
   "logistic_regression": {
-    "threshold": 0.14,
-    "roc_auc": 0.8891,
-    "pr_auc": 0.7876,
-    "f1": 0.5952,
-    "f2": 0.7504,
-    "recall": 0.9083,
-    "precision": 0.4426,
-    "flag_rate": 0.5138
+    "threshold": 0.16,
+    "roc_auc": 0.8595,
+    "pr_auc": 0.7969,
+    "f1": 0.647,
+    "f2": 0.7877,
+    "recall": 0.9214,
+    "precision": 0.4985,
+    "flag_rate": 0.6395
   },
   "rule_baseline": {
-    "name": "Flag if bottom-quartile engagement OR any missed/<40 assessment so far",
+    "name": "Flag if the midsem was failed (<40) or missed, OR bottom-quartile engagement",
     "roc_auc": null,
     "pr_auc": null,
-    "f1": 0.6057,
-    "f2": 0.6782,
-    "recall": 0.737,
-    "precision": 0.514,
-    "flag_rate": 0.359
+    "f1": 0.6834,
+    "f2": 0.6846,
+    "recall": 0.6855,
+    "precision": 0.6812,
+    "flag_rate": 0.3482
   },
   "same_flag_budget": {
-    "flagged": 3064,
-    "recall_model": 0.8245,
-    "recall_rule": 0.737,
-    "precision_model": 0.5751,
-    "precision_rule": 0.514
+    "flagged": 2905,
+    "recall_model": 0.7378,
+    "recall_rule": 0.6855,
+    "precision_model": 0.7332,
+    "precision_rule": 0.6812
   },
   "per_test_module": [
     {
       "module": "AAA",
-      "n": 335,
-      "poor_rate": 0.125,
-      "roc_auc": 0.8866,
-      "recall": 0.9286,
-      "f1": 0.3628
+      "n": 332,
+      "poor_rate": 0.238,
+      "roc_auc": 0.8326,
+      "recall": 0.8734,
+      "f1": 0.4876
     },
     {
       "module": "BBB",
-      "n": 1721,
-      "poor_rate": 0.167,
-      "roc_auc": 0.8582,
-      "recall": 0.8299,
-      "f1": 0.4467
+      "n": 1693,
+      "poor_rate": 0.32,
+      "roc_auc": 0.8479,
+      "recall": 0.8725,
+      "f1": 0.6256
     },
     {
       "module": "CCC",
-      "n": 1768,
-      "poor_rate": 0.431,
-      "roc_auc": 0.8918,
-      "recall": 0.9764,
-      "f1": 0.7086
+      "n": 1702,
+      "poor_rate": 0.404,
+      "roc_auc": 0.863,
+      "recall": 0.968,
+      "f1": 0.662
     },
     {
       "module": "DDD",
-      "n": 1370,
-      "poor_rate": 0.227,
-      "roc_auc": 0.8803,
-      "recall": 0.8585,
-      "f1": 0.6007
+      "n": 1331,
+      "poor_rate": 0.405,
+      "roc_auc": 0.8922,
+      "recall": 0.9072,
+      "f1": 0.7426
     },
     {
       "module": "EEE",
-      "n": 960,
-      "poor_rate": 0.219,
-      "roc_auc": 0.8863,
-      "recall": 0.8524,
-      "f1": 0.5831
+      "n": 933,
+      "poor_rate": 0.267,
+      "roc_auc": 0.922,
+      "recall": 0.9478,
+      "f1": 0.6036
     },
     {
       "module": "FFF",
-      "n": 1707,
-      "poor_rate": 0.222,
-      "roc_auc": 0.9105,
-      "recall": 0.8997,
-      "f1": 0.6078
+      "n": 1699,
+      "poor_rate": 0.343,
+      "roc_auc": 0.899,
+      "recall": 0.9158,
+      "f1": 0.6734
     },
     {
       "module": "GGG",
-      "n": 673,
-      "poor_rate": 0.215,
-      "roc_auc": 0.8848,
-      "recall": 0.8828,
-      "f1": 0.5356
+      "n": 654,
+      "poor_rate": 0.321,
+      "roc_auc": 0.894,
+      "recall": 0.9333,
+      "f1": 0.6343
     }
   ],
   "fairness": {
@@ -127,65 +129,66 @@
       "groups": [
         {
           "group": "F",
-          "n": 3629,
-          "poor_rate": 0.219,
-          "roc_auc": 0.8767,
-          "recall": 0.8717,
-          "false_positive_rate": 0.3793,
-          "flag_rate": 0.4872
+          "n": 3546,
+          "poor_rate": 0.328,
+          "roc_auc": 0.8673,
+          "recall": 0.9088,
+          "false_positive_rate": 0.4543,
+          "flag_rate": 0.6032
         },
         {
           "group": "M",
-          "n": 4905,
-          "poor_rate": 0.274,
-          "roc_auc": 0.9062,
-          "recall": 0.927,
-          "false_positive_rate": 0.3758,
-          "flag_rate": 0.5266
+          "n": 4798,
+          "poor_rate": 0.36,
+          "roc_auc": 0.8866,
+          "recall": 0.9299,
+          "false_positive_rate": 0.4787,
+          "flag_rate": 0.6409
         }
       ],
-      "recall_gap": 0.0553,
-      "fpr_gap": 0.0035
+      "recall_gap": 0.0211,
+      "fpr_gap": 0.0244
     },
     "disability": {
       "groups": [
         {
           "group": "N",
-          "n": 7772,
-          "poor_rate": 0.243,
-          "roc_auc": 0.8971,
-          "recall": 0.9089,
-          "false_positive_rate": 0.3692,
-          "flag_rate": 0.5004
+          "n": 7606,
+          "poor_rate": 0.336,
+          "roc_auc": 0.8769,
+          "recall": 0.9197,
+          "false_positive_rate": 0.4621,
+          "flag_rate": 0.6157
         },
         {
           "group": "Y",
-          "n": 762,
-          "poor_rate": 0.325,
-          "roc_auc": 0.8773,
-          "recall": 0.8871,
-          "false_positive_rate": 0.4708,
-          "flag_rate": 0.6063
+          "n": 738,
+          "poor_rate": 0.453,
+          "roc_auc": 0.891,
+          "recall": 0.9341,
+          "false_positive_rate": 0.5421,
+          "flag_rate": 0.7195
         }
       ],
-      "recall_gap": 0.0218,
-      "fpr_gap": 0.1016
+      "recall_gap": 0.0144,
+      "fpr_gap": 0.08
     }
   },
   "score_range": {
-    "n_test": 6722,
-    "mae_median": 10.32,
-    "mae_predict_class_median": 13.57,
-    "coverage_80pct_interval": 0.7621,
-    "mean_interval_width": 31.11
+    "n_test": 6698,
+    "mae_median": 10.1,
+    "mae_predict_class_median": 13.72,
+    "coverage_80pct_interval": 0.7522,
+    "mean_interval_width": 29.74
   },
   "permutation_importance_auc_drop": {
-    "att_pct": 0.0157,
-    "trend_pct": 0.0168,
-    "score_pct": 0.0501,
-    "on_time_frac": 0.0399,
-    "missed_frac": 0.0636,
-    "lms_pct": 0.0007
+    "mid_pct": 0.1204,
+    "score_pct": 0.015,
+    "att_pct": 0.0094,
+    "trend_pct": 0.0115,
+    "on_time_frac": 0.007,
+    "missed_frac": 0.0087,
+    "lms_pct": 0.0041
   },
   "environment": {
     "python": "3.12.10",

@@ -1,5 +1,8 @@
 """Midsem Radar API.
 
+Runs right after the midsems: scores each student's risk of a poor final result from the
+midsem and everything else graded so far, and looks ahead to the weeks that are left.
+
 DEMO_MODE=1 (or missing ElevenLabs keys) -> the check-in call returns a seeded result after a
 short "ringing" delay, so the whole demo runs offline. With keys set and DEMO_MODE=0 the call
 goes out through ElevenLabs/Twilio to the configured phone and the real analysis comes back.
@@ -8,7 +11,9 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import time
+from datetime import date
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -36,6 +41,11 @@ def demo_mode() -> bool:
                       or os.environ.get("TWILIO_PHONE_NUMBER"))
     return not (has_number and os.environ.get("ELEVENLABS_API_KEY")
                 and os.environ.get("ELEVENLABS_AGENT_ID"))
+
+
+def _spoken_date(iso: str) -> str:
+    d = date.fromisoformat(iso)
+    return f"{d.day} {d.strftime('%B')}"
 
 
 def student_by_id(sid: str) -> dict:
@@ -79,8 +89,10 @@ def class_view(course: str):
         })
     out.sort(key=lambda x: -x["risk"])
     n_at_risk = sum(1 for x in out if x["at_risk"])
+    clashes_ahead = domain.detect_clashes()
     return {"course": course, "students": out, "n_at_risk": n_at_risk,
-            "clash": domain.detect_clashes()[0]}
+            "clash": clashes_ahead[0], "clashes": clashes_ahead,
+            "past_clash": domain.past_clash()}
 
 
 @app.get("/api/student/{sid}")
@@ -100,6 +112,7 @@ def student_view(sid: str):
             "attendance_weekly": c["attendance_weekly"],
             "lms_weekly": c["lms_weekly"],
             "graded": c["graded"],
+            "midsem_by_topic": c["midsem_by_topic"],
             "on_time": c["on_time"], "missed": c["missed"],
             "n_submissions_due": c["n_submissions_due"],
             "weak_topics": scoring.weak_topics(s, course),
@@ -139,8 +152,10 @@ def marks(sid: str, course: str):
 @app.get("/api/grade-forecast/{sid}/{course}")
 def forecast(sid: str, course: str):
     course = course_or_400(course)
-    class_scores = [x["courses"][course]["mean_score"] for x in scoring.STUDENTS]
-    return domain.grade_forecast(student_by_id(sid), course, class_scores)
+    df = scoring.score_course(course)
+    row = df[df.id == sid].iloc[0]
+    predicted = (round(float(row.score_lo)), round(float(row.score_mid)), round(float(row.score_hi)))
+    return domain.grade_forecast(student_by_id(sid), course, scoring.STUDENTS, predicted)
 
 
 @app.get("/api/metrics")
@@ -169,11 +184,17 @@ def checkin_start(sid: str, body: CheckinStart):
     row = df[df.id == sid].iloc[0]
     weak = scoring.weak_topics(s, course)
     clash = domain.detect_clashes()[0]
+    # These are spoken by the voice agent, so keep them conversational (no ISO dates, arrows)
+    spoken_reasons = [re.sub(r"\s*\([^)]*\)", "", r).replace("→", "to")
+                      for r in scoring.reasons_for(s, course, row)[:2]]
+    words = {3: "three", 4: "four", 5: "five"}
     dyn = {
         "student_name": s["name"],
         "course": f"{course} {next(c['title'] for c in domain.SCHEDULE['courses'] if c['code'] == course)}",
-        "top_reasons": "; ".join(scoring.reasons_for(s, course, row)[:2]),
-        "heavy_week": f"{clash['window_start']} to {clash['window_end']}: {clash['note']}",
+        "top_reasons": "; ".join(spoken_reasons),
+        "heavy_week": (f"{_spoken_date(clash['window_start'])} to {_spoken_date(clash['window_end'])}, "
+                       f"with {words.get(clash['n_events'], clash['n_events'])} "
+                       f"{clash['kind_label']} in {clash['span_days']} days"),
         "weak_topic": weak[0]["topic"] if weak else "none in particular",
     }
     if demo_mode():

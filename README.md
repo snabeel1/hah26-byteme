@@ -1,18 +1,20 @@
 # Midsem Radar 🎯
 **Team ByteMe · Hack After Hours 2026 (ACM-W BPDC) · Track: EdTech / Future of Learning**
 
-> Early-warning systems tell universities *who* is struggling. Midsem Radar finds out *why*, and fixes the week that's breaking them.
+> Early-warning systems tell universities *who* is struggling. Midsem Radar reads the midsem, finds out *why*, and fixes the weeks that are left.
 
 ---
 
 ## 1. The problem and our track
 **Track:** EdTech / Future of Learning
 
-Students fall behind quietly: a few missed classes, a weak Quiz 1, a late submission. Each instructor only sees their own course, so nobody sees the full picture. At BITS Pilani Dubai in Semester I 2026-27, the official handouts schedule **four midsems in five days** (CS F351 on 19 Oct, CS F342 on 21 Oct, CS F372 on 22 Oct and MGTS F211 on 23 Oct). Existing early-alert systems flag *who* is at risk, usually from instructor reports, but they don't find out *why*, and they don't look across courses.
+Students fall behind quietly: a few missed classes, a weak Quiz 1, a late submission. Each instructor only sees their own course, so nobody sees the full picture. At BITS Pilani Dubai in Semester I 2026-27, the official handouts schedule **four midsems in five days** (CS F351 on 19 Oct, CS F342 on 21 Oct, CS F372 on 22 Oct and MGTS F211 on 23 Oct), and then **four compres in nine days** (16–24 Dec). Existing early-alert systems flag *who* is at risk, usually from instructor reports, but they don't find out *why*, and they don't look across courses.
+
+**Why after the midsem:** before the midsems there are too few graded components to say anything reliable about a student. Right after them, the midsem result is in, about a third of the grade is decided, and two thirds (the quizzes, labs and the compre) can still be changed. That is the moment Midsem Radar is built for.
 
 ## 2. Our solution and architecture
 
-Midsem Radar scores every student's probability of a poor midsem **weeks before it happens**, explains the score in plain English, lets the student simulate their way out of it, and — the part no early-warning system does — **phones the student** with a friendly AI check-in that finds out *why* they're struggling and routes them to the right help.
+Right after the midsems, Midsem Radar scores every student's probability of a **poor final result**, explains it in plain English (starting with what the midsem marks per topic say), lets the student simulate their way out of it, and — the part no early-warning system does — **phones the student** with a friendly AI check-in that finds out *why* they're struggling and routes them to the right help. Then it looks ahead: the clashes still to come, the compre marks at stake, and the grade that is still reachable.
 
 ```
 OULAD (32k students) ──train──▶ risk model (gradient boosting, monotonic)
@@ -27,13 +29,13 @@ data/past_papers_tagged.json    ──▶   │      │                Groq LLM
 
 | Feature | What it does |
 |---|---|
-| Risk radar | Probability of a poor midsem, with reasons and a predicted score range |
-| What-if simulator | Sliders re-run the model live against the whole class |
+| Risk radar | Probability of a poor final result, with reasons (midsem marks by topic, attendance trend, missed work) and a predicted score range for the rest of the course |
+| What-if simulator | Sliders for the next three weeks (attendance, next quiz or lab, on-time tutorials, LMS time) re-run the model live against the whole class |
 | AI check-in call | ElevenLabs voice agent finds the *reason* and routes the student to the right help |
-| Clash detector | Combines all course schedules and flags heavy weeks |
+| Clash detector | Combines all course schedules and flags the heavy windows still ahead (3 quizzes in 10 days in November; 4 compres in 9 days in December) |
 | Self-Advocate | Drafts an evidence-backed extension request for the student to review |
-| Marks at Stake | Past-paper topic weightage × the student's weak topics → estimated marks at risk |
-| Grade forecaster | Marks needed in the remaining components for each grade band (relative grading, NC rule) |
+| Marks at Stake | Past *compre* topic weightage × the student's own midsem and tutorial score per topic → compre marks at risk, plus the marks on topics still to come |
+| Grade forecaster | Average needed on the remaining components for each grade band (relative grading, NC rule), compared with the model's predicted score: on track / stretch / big jump |
 | Radar Assistant (AI chat) | Ask in plain English ("who needs help first?", "what should I revise?"); answers are grounded in the class's or student's own risk, reasons, clash, Marks at Stake and forecast (Groq, with an offline fallback) |
 
 ### Setup
@@ -67,30 +69,34 @@ To retrain from scratch (downloads ~40 MB of OULAD into gitignored `data/raw/`):
 
 ## 3. The AI / data component
 
-**What it does:** a gradient-boosting classifier predicts, for each student in a class, the probability of a poor midsem (*score < 40% or not submitted*) using **only information available in the first third of the course**: attendance/engagement percentile, engagement trend, quiz scores relative to the class, submission timeliness, missed submissions, and LMS activity percentile. Quantile regressors (10th/50th/90th) add a predicted score range. All features are class-relative percentiles, so the model trained on Open University students transfers to scoring a BITS class, and the what-if sliders re-rank the student against their own class and re-run the same model — nothing in the demo is canned.
+**What it does:** right after the midsems, a gradient-boosting classifier predicts, for each student in a class, the probability of a **poor final result** (in OULAD: fail or withdraw, the analogue of a poor compre or an NC). It uses only what is known by the midsem: the **midsem score**, the other scores so far (quizzes, labs), attendance/engagement, its trend, on-time and missed submissions, and LMS activity — each as a percentile within the class. Quantile regressors (10th/50th/90th) predict the student's average on the remaining components. Because every feature is class-relative, the model trained on Open University students transfers to scoring a BITS class, and the what-if sliders re-rank the student against their own class and re-run the same model — nothing in the demo is canned.
+
+**Why after the midsem:** before it there are too few graded components to say anything reliable. The data agrees: the midsem score is by far the strongest signal (permutation importance: AUC drop 0.120, vs 0.015 for the next feature).
 
 **Why we chose it:** gradient boosting on tabular engagement data is the strongest simple baseline for this kind of problem; with **monotonic constraints** (more attendance can never raise predicted risk) the what-if simulator is guaranteed to behave sensibly, and the model stays explainable enough to generate plain-English reasons from its own inputs. A voice check-in (ElevenLabs) closes the loop that dashboards leave open: the *reason* behind the numbers — overload, topic gap, health, personal — comes from a two-minute conversation, classified into a routing decision.
 
-**How we tested it:** temporal hold-out — trained on the 2013B/2013J/2014B presentations of OULAD (17,186 students), tested on all seven 2014J module-presentations (**8,534 students the model never saw, from a later academic term**). The decision threshold (0.14) was picked on grouped out-of-fold predictions from the training set only, maximising F2.
+**How we tested it:** temporal hold-out. In every OULAD module-presentation the "midsem" is the first tutor-marked assessment after the first third of the module (it falls 34–49% of the way through, like a BITS midsem around week 8 of 16), and the timeline is cut on its due date. Trained on the 2013B/2013J/2014B presentations (16,919 students), tested on all seven 2014J module-presentations (**8,344 students the model never saw, from a later academic term**). The decision threshold (0.16) was picked on grouped out-of-fold predictions from the training set only, maximising F2.
 
 | Test | Data | Metric | Result | Baseline |
 |---|---|---|---|---|
-| Risk model (early prediction) | OULAD 2014J hold-out, n=8,534 | ROC-AUC | **0.895** | rule: n/a · logistic reg.: 0.889 |
-| | | Recall (at-risk) | **0.906** | rule: 0.737 |
-| | | F1 / F2 | 0.597 / **0.751** | rule: 0.606 / 0.678 |
-| Same flag budget (3,064 flags) | same | recall | **0.825** | rule: 0.737 |
-| Predicted score range | 2014J students who sat the TMA | MAE (median) | **10.3 marks** | predict class median: 13.6 |
-| Fairness check | OULAD gender / disability | recall gap | gender 0.055 · disability 0.022 | — |
+| Risk model (right after the midsem) | OULAD 2014J hold-out, n=8,344 | ROC-AUC | **0.879** | logistic reg.: 0.860 |
+| | | Recall (poor final result) | **0.921** | rule: 0.685 |
+| | | F1 / F2 | 0.657 / **0.793** | rule: 0.683 / 0.685 |
+| Same flag budget (2,905 flags) | same | recall / precision | **0.738** / **0.733** | rule: 0.685 / 0.681 |
+| Predicted score on the remaining work | 2014J students with later scores | MAE (median) | **10.1 marks** | predict class median: 13.72 |
+| Fairness check | OULAD gender / disability | recall gap | gender 0.021 · disability 0.014 | — |
 | Reason classifier (Groq, openai/gpt-oss-120b) | 38 scripted check-in transcripts, all 5 categories | accuracy | **94.7%** (36/38) | offline keyword fallback: 86.8% |
 | Question tagger (Groq, openai/gpt-oss-120b) | ToC 2025-26 midsem, 15 questions with official CLO tags | agreement | **93.3%** (14/15); 96.7% marks-weighted | — |
 
+The rule baseline is what a department would do after midsems anyway: *flag anyone who failed (<40) or missed the midsem, or is in the bottom quartile of engagement.*
+
 **LLM evaluations:** both misses of the reason classifier are honest edge cases: a student taking extra tutoring work for money (labelled *personal*, predicted *overload*) and one who "lost motivation" (labelled *other*, predicted *personal*). The tagger's one miss (B9a, closure under reversal) went to CLO1, whose description literally mentions closure; the official tag is CLO2. Single runs at temperature 0; full outputs in `models/reason_metrics.json` and `models/tagger_metrics.json`.
 
-**Why recall over precision:** a missed struggling student costs a failed midsem; a false positive costs one friendly, optional phone call. We tuned the threshold for F2 (recall weighted double) and report that at the same flag budget as the rule baseline, the model still finds 82.5% of struggling students vs the rule's 73.7% — so the gain is real ranking skill, not just flagging more people.
+**Why recall over precision:** a missed struggling student costs a failed course or an NC; a false positive costs one friendly, optional phone call. We tuned the threshold for F2 (recall weighted double). The price is a high flag rate (62% of students at the operating threshold, where 35% actually end in fail/withdraw), so the dashboard's red tier is reserved for 70%+ risk and the professor sees a short list. At the **same** flag budget as the rule, the model still catches more struggling students (73.8% vs 68.5%) with better precision (73.3% vs 68.1%) — the gain is ranking skill, not just flagging more people.
 
-**Fairness:** on the held-out set the recall gap is 0.055 across gender (F 0.872 / M 0.927) and 0.022 across disability (N 0.909 / Y 0.887); the false-positive-rate gap across disability is 0.102 (students with disabilities get somewhat more check-in offers, which — given the intervention is an offer of help — we consider acceptable for a prototype but would calibrate per group in a pilot). Full numbers in `models/metrics.json`, surfaced in the app under **About the model**.
+**Fairness:** on the held-out set the recall gap is 0.021 across gender (F 0.909 / M 0.930) and 0.014 across disability (N 0.920 / Y 0.934); the false-positive-rate gap across disability is 0.080 (students with disabilities get somewhat more check-in offers, which — given the intervention is an offer of help — we consider acceptable for a prototype but would calibrate per group in a pilot). Full numbers in `models/metrics.json`, surfaced in the app under **About the model**.
 
-**Honest limitations:** trained on OULAD (UK Open University distance-learning data), not BITS data; "midsem" is proxied by the first TMA after the first third of the module; the demo class is fully synthetic (`ml/make_demo_class.py`, fixed seed). Next step: a consented pilot with real LMS data.
+**Honest limitations:** trained on OULAD (UK Open University distance-learning data), not BITS data; the "midsem" is proxied by the first TMA after the first third of the module and "poor final result" by fail/withdraw; grade bands under relative grading are estimates; the demo class is fully synthetic (`ml/make_demo_class.py`, fixed seed, dated 2 Nov 2026). Next step: a consented pilot with real LMS data.
 
 ## 4. Datasets, models, libraries and APIs
 | Resource | Use | Credit / licence |

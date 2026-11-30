@@ -15,7 +15,8 @@ from . import domain, llm, scoring
 MAX_TURNS = 12  # keep the prompt small and fast
 
 SYSTEM = """You are Radar Assistant inside Midsem Radar, a tool that helps university course teams and \
-students get through a heavy midsem week. You are talking to {audience}.
+students recover after the midsems and get through the heavy weeks still ahead (quizzes, \
+compres). Risk means the chance of a poor final result. You are talking to {audience}.
 
 Rules:
 - Answer ONLY from the CONTEXT below. If something is not in it, say you don't have that data.
@@ -56,7 +57,7 @@ def class_context(course: str) -> str:
         f"Heavy week: {clash['window_start']} to {clash['window_end']}, {clash['note']}: "
         + "; ".join(f"{e['course']} {e['name']} {e['weight_pct']}% on {e['date']}" for e in clash["events"])
         + f". {clash['class_share_pct']}% of the class sits all of them.",
-        "Highest-risk students (risk, predicted midsem score median and 80% range, reasons):",
+        "Highest-risk students (risk of a poor final result, predicted average on the remaining work with 80% range, reasons):",
     ]
     for risk, s, r in rows[:10]:
         reasons = "; ".join(scoring.reasons_for(s, course, r)[:3])
@@ -82,7 +83,7 @@ def student_context(course: str, sid: str, checkin: dict | None) -> str:
         c = s["courses"][code]
         g = c["graded"][0]
         lines.append(
-            f"- {code}: risk {_pct(float(r.risk))}, predicted midsem ~{round(r.score_mid)} "
+            f"- {code}: risk of a poor final result {_pct(float(r.risk))}, predicted average on the remaining work ~{round(r.score_mid)} "
             f"({round(r.score_lo)}-{round(r.score_hi)}). {g['name']} {g['score']}/{g['out_of']}. "
             f"Attendance by week: {', '.join(_pct(a) for a in c['attendance_weekly'])}. "
             f"Submissions: {c['on_time']} on time, {c['missed']} missed of {c['n_submissions_due']}. "
@@ -94,15 +95,22 @@ def student_context(course: str, sid: str, checkin: dict | None) -> str:
                  + "; ".join(f"{e['course']} {e['name']} {e['weight_pct']}% on {e['date']}" for e in clash["events"]))
     m = domain.marks_at_stake(s, course)
     if m:
-        lines.append(f"Marks at Stake in {course} (past-paper share x weakness, out of {m['midsem_total_marks']}): "
+        lines.append(f"Compre Marks at Stake in {course} (past-compre share x weakness from midsem/tutorials, out of {m['compre_total_marks']}): "
                      + "; ".join(f"{t['topic']} {t['marks_at_stake']} marks ({t['avg_share_pct']}% of past "
-                                 f"midsems, student proficiency {_pct(t['proficiency'])})"
+                                 f"compres, student proficiency {_pct(t['proficiency'])})"
                                  for t in m["topics"][:4] if t["marks_at_stake"] is not None))
-    class_scores = [x["courses"][course]["mean_score"] for x in scoring.STUDENTS]
-    f = domain.grade_forecast(s, course, class_scores)
+    df_c = scoring.score_course(course)
+    rr = df_c[df_c.id == sid].iloc[0]
+    f = domain.grade_forecast(s, course, scoring.STUDENTS,
+                              (round(rr.score_lo), round(rr.score_mid), round(rr.score_hi)))
+    if m and m["still_to_learn"]:
+        lines.append(f"Not assessed yet (taught after the midsem), share of past compres: "
+                     + "; ".join(f"{t['topic']} {t['avg_share_pct']}%" for t in m["still_to_learn"]))
+    mids = s["courses"][course]["midsem_by_topic"]
+    lines.append(f"Midsem marks by topic in {course}: " + "; ".join(f"{t['topic']} {t['marks']}/{t['out_of']}" for t in mids))
     lines.append(f"Grade forecast {course}: {f['completed_weight_pct']}% of the grade done; needed average on the "
                  f"remaining {f['remaining_weight_pct']}%: "
-                 + ", ".join(f"{b['grade']} {b['needed_avg_pct_remaining']}%" for b in f["bands"] if b["reachable"])
+                 + ", ".join(f"{b['grade']} {b['needed_avg_pct_remaining']}% ({b['status']})" for b in f["bands"] if b["reachable"])
                  + f". Stay above {f['nc_floor_avg_pct_remaining']}% to clear the NC floor (estimate).")
     if checkin:
         lines.append(f"Check-in call result: reason {checkin.get('reason_category')}"
@@ -127,11 +135,11 @@ def fallback_answer(question: str, course: str, sid: str | None, checkin: dict |
             top = [t for t in m["topics"] if t["marks_at_stake"] is not None][:3]
             return ("Start where the most marks are at stake:\n" +
                     "\n".join(f"- **{t['topic']}**: about {t['marks_at_stake']} marks "
-                              f"({t['avg_share_pct']}% of past midsems)" for t in top) +
-                    "\nA TA slot on the first one before the midsem is the fastest win.")
+                              f"({t['avg_share_pct']}% of past compres)" for t in top) +
+                    "\nA TA slot on the first one this week is the fastest win.")
         if any(w in q for w in ["grade", "need", "pass", "nc", "score"]):
-            class_scores = [x["courses"][course]["mean_score"] for x in scoring.STUDENTS]
-            f = domain.grade_forecast(s, course, class_scores)
+            f = domain.grade_forecast(s, course, scoring.STUDENTS,
+                                      (round(r.score_lo), round(r.score_mid), round(r.score_hi)))
             bands = [b for b in f["bands"] if b["reachable"]][:4]
             return (f"{f['remaining_weight_pct']}% of {course} is still to play for. Estimated average needed "
                     "on the remaining work: " + ", ".join(f"{b['grade']} {b['needed_avg_pct_remaining']}%" for b in bands)
@@ -142,17 +150,17 @@ def fallback_answer(question: str, course: str, sid: str | None, checkin: dict |
                     "you review it and send it yourself.")
         if checkin and any(w in q for w in ["call", "check", "said", "talk"]):
             return f"From the check-in call: {checkin.get('summary')} Suggested next step: {checkin.get('next_action')}"
-        return (f"{s['name']}'s risk in {course} is {_pct(float(r.risk))}, mainly because:\n" +
+        return (f"{s['name']}'s risk of a poor final result in {course} is {_pct(float(r.risk))}, mainly because:\n" +
                 "\n".join(f"- {x}" for x in reasons[:3]) +
                 "\nTry the what-if sliders: attending the next two weeks and submitting on time brings it down.")
     # professor / class view
     df = scoring.score_course(course)
     high = df[df.risk >= 0.7].sort_values("risk", ascending=False)
     if any(w in q for w in ["week", "clash", "exam", "schedule"]):
-        return (f"{clash['window_start']} to {clash['window_end']}: {clash['note']}. "
+        return (f"Coming up: {clash['window_start']} to {clash['window_end']}, {clash['note']}. "
                 f"{clash['class_share_pct']}% of this class sits all of them.")
     names = ", ".join(f"{row['name']} ({_pct(row['risk'])})" for _, row in high.head(5).iterrows())
-    return (f"{len(high)} students in {course} are above 70% risk: {names}. "
+    return (f"{len(high)} students in {course} are above 70% risk of a poor final result: {names}. "
             "Open any of them for reasons, what-if and a one-click check-in call.")
 
 

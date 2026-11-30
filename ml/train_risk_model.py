@@ -2,20 +2,26 @@
 
 Framing
 -------
-For every module-presentation we cut the timeline at one third of its length (about
-weeks 11-13 of a 38-week module) and only use what was known by then. The "midsem" is
-the first tutor-marked assessment (TMA) due after that cut-off. A student counts as having
-a poor midsem if they scored below 40 or never submitted it.
+Midsem Radar runs right AFTER the midsems: before them there are too few graded components to
+say anything reliable. For every module-presentation the "midsem" is the first tutor-marked
+assessment (TMA) due after the first third of the module; in OULAD it falls 34-49% of the way
+through, like a BITS midsem around week 8 of 16. We cut the timeline on the midsem's due date and
+use only what was known by then (including the midsem score) to predict a poor FINAL result:
+the student fails or withdraws (the OULAD analogue of a poor compre or an NC).
 
-Features are deliberately ones a BITS course team also has, expressed relative to the class
-so that the same model can score a BITS class:
+Features are ones a BITS course team also has, expressed relative to the class so that the
+same model can score a BITS class:
 
-    att_pct       share of days with any LMS activity, as a percentile in the class (attendance proxy)
-    trend_pct     activity in the 2nd half of the window vs the 1st half, percentile (is attendance dropping?)
-    score_pct     mean score on assessments so far, percentile in the class (quiz score vs class)
+    mid_pct       midsem score, percentile in the class (NaN if not submitted)
+    score_pct     mean score on the other assessments so far (quizzes, labs), percentile
+    att_pct       share of days with any LMS activity, percentile (attendance proxy)
+    trend_pct     activity in the 2nd half of the window vs the 1st half, percentile
     on_time_frac  share of assessments due so far that were submitted on time
     missed_frac   share of assessments due so far that were never submitted
     lms_pct       total LMS clicks, percentile in the class
+
+A second set of quantile models predicts the student's average score on the remaining
+components (the TMAs, quizzes and exam after the midsem), which feeds the predicted score range.
 
 Evaluation: train on the 2013B, 2013J and 2014B presentations, test on every 2014J
 presentation (later in time, never seen in training). The decision threshold is picked on
@@ -46,13 +52,14 @@ ROOT = Path(__file__).resolve().parents[1]
 RAW = ROOT / "data" / "raw" / "oulad"
 MODELS = ROOT / "models"
 
-FEATURES = ["att_pct", "trend_pct", "score_pct", "on_time_frac", "missed_frac", "lms_pct"]
+FEATURES = ["mid_pct", "score_pct", "att_pct", "trend_pct", "on_time_frac", "missed_frac", "lms_pct"]
 # Monotonic constraints keep the what-if simulator sane: more attendance never raises risk.
-MONOTONIC = [-1, -1, -1, -1, 1, -1]
+MONOTONIC = [-1, -1, -1, -1, -1, 1, -1]
 FEATURE_LABELS = {
+    "mid_pct": "Midsem score (percentile in class)",
     "att_pct": "Attendance / regular engagement (percentile in class)",
     "trend_pct": "Recent vs early engagement (percentile in class)",
-    "score_pct": "Quiz / assessment scores so far (percentile in class)",
+    "score_pct": "Other scores so far: quizzes, labs (percentile in class)",
     "on_time_frac": "Share of submissions on time",
     "missed_frac": "Share of submissions missed",
     "lms_pct": "LMS activity (percentile in class)",
@@ -91,13 +98,15 @@ def build_dataset() -> pd.DataFrame:
     rows = []
     for _, mp in courses.iterrows():
         mod, pres, length = mp.code_module, mp.code_presentation, int(mp.module_presentation_length)
-        cutoff = int(round(length / 3))
+        third = int(round(length / 3))
         a = assessments[(assessments.code_module == mod) & (assessments.code_presentation == pres)]
-        tmas_after = a[(a.assessment_type == "TMA") & (a.date > cutoff)].sort_values("date")
+        tmas_after = a[(a.assessment_type == "TMA") & (a.date > third)].sort_values("date")
         if tmas_after.empty:
             continue
         mid = tmas_after.iloc[0]
+        cutoff = int(mid.date)  # the day the midsem is due: everything after it is the future
         due = a[(a.assessment_type != "Exam") & (a.date <= cutoff) & a.date.notna()]
+        later = a[(a.date > cutoff) | (a.assessment_type == "Exam")]
 
         students = info[(info.code_module == mod) & (info.code_presentation == pres)].merge(
             reg, on=["code_module", "code_presentation", "id_student"], how="left")
@@ -141,20 +150,29 @@ def build_dataset() -> pd.DataFrame:
         f["att_pct"] = f.active_days.rank(pct=True)
         f["trend_pct"] = f.trend_ratio.rank(pct=True)
         f["lms_pct"] = f.clicks.rank(pct=True)
-        f["score_pct"] = f.mean_score.rank(pct=True)  # NaN stays NaN (nothing submitted yet)
-
-        # --- Target: the "midsem" = first TMA after the cut-off
+        # --- Midsem score (the strongest post-midsem signal) and the other scores so far
         m = sa[(sa.id_assessment == int(mid.id_assessment)) & sa.id_student.isin(ids)].set_index("id_student")
         f["mid_score"] = m.score.reindex(f.index)
-        f["poor_midsem"] = ((f.mid_score.isna()) | (f.mid_score < 40)).astype(int)
+        others = s_due[s_due.id_assessment != int(mid.id_assessment)]
+        f["other_score"] = others.groupby("id_student").score.mean().reindex(f.index)
+        f["mid_pct"] = f.mid_score.rank(pct=True)      # NaN stays NaN (midsem not submitted)
+        f["score_pct"] = f.other_score.rank(pct=True)  # NaN stays NaN (nothing else submitted)
+
+        # --- Target: poor final result (fail or withdraw), the analogue of a poor compre / NC
+        res = students.set_index("id_student").final_result.reindex(f.index)
+        f["poor_final"] = res.isin(["Fail", "Withdrawn"]).astype(int)
+
+        # --- Score-range target: average score on everything after the midsem (submitted only)
+        rest = sa[sa.id_assessment.isin(later.id_assessment) & sa.id_student.isin(ids)]
+        f["rest_score"] = rest.groupby("id_student").score.mean().reindex(f.index)
 
         f = f.reset_index()
         f["code_module"], f["code_presentation"] = mod, pres
-        f["cutoff_day"], f["mid_day"], f["n_due"] = cutoff, int(mid.date), n_due
+        f["cutoff_day"], f["mid_day"], f["n_due"], f["length"] = cutoff, int(mid.date), n_due, length
         f = f.merge(students[["id_student", "gender", "disability", "final_result"]], on="id_student")
         rows.append(f)
-        print(f"{mod} {pres}: cut-off day {cutoff}, midsem TMA day {int(mid.date)}, "
-              f"{n_due} assessments before, {len(f)} students, {f.poor_midsem.mean():.0%} poor")
+        print(f"{mod} {pres}: midsem/cut-off day {cutoff} of {length} ({cutoff / length:.0%}), "
+              f"{n_due} assessments so far, {len(f)} students, {f.poor_final.mean():.0%} fail/withdraw")
 
     return pd.concat(rows, ignore_index=True)
 
@@ -173,10 +191,10 @@ def metrics_at(y, p, thr) -> dict:
 
 
 def rule_baseline(df: pd.DataFrame) -> np.ndarray:
-    """Simple rule a department could run today: low engagement OR a weak/missing first result."""
+    """The rule a department would run after midsems: failed/missed the midsem OR low engagement."""
     low_engagement = df.att_pct <= 0.25
-    weak_first = (df.missed_frac > 0) | (df.mean_score < 40)
-    return (low_engagement | weak_first).astype(int).values
+    weak_midsem = df.mid_score.isna() | (df.mid_score < 40)
+    return (low_engagement | weak_midsem).astype(int).values
 
 
 def make_clf():
@@ -192,7 +210,7 @@ def main() -> None:
 
     train = df[df.code_presentation != TEST_PRESENTATION].reset_index(drop=True)
     test = df[df.code_presentation == TEST_PRESENTATION].reset_index(drop=True)
-    Xtr, ytr, Xte, yte = train[FEATURES], train.poor_midsem.values, test[FEATURES], test.poor_midsem.values
+    Xtr, ytr, Xte, yte = train[FEATURES], train.poor_final.values, test[FEATURES], test.poor_final.values
     groups = train.code_module + "_" + train.code_presentation
     print(f"\ntrain {len(train):,} students / {groups.nunique()} presentations, "
           f"test {len(test):,} students / {test.code_module.nunique()} presentations ({TEST_PRESENTATION})")
@@ -273,21 +291,21 @@ def main() -> None:
                           "fpr_gap": round(max(fprs) - min(fprs), 4)}
 
     # --- Predicted score range: quantile regressors on the midsem score (students who sat it)
-    sat_tr = train[train.mid_score.notna()]
-    sat_te = test[test.mid_score.notna()]
+    sat_tr = train[train.rest_score.notna()]
+    sat_te = test[test.rest_score.notna()]
     quantiles = {}
     for q in (0.1, 0.5, 0.9):
         quantiles[q] = HistGradientBoostingRegressor(
             loss="quantile", quantile=q, max_iter=300, learning_rate=0.05,
-            min_samples_leaf=40, random_state=SEED).fit(sat_tr[FEATURES], sat_tr.mid_score)
+            min_samples_leaf=40, random_state=SEED).fit(sat_tr[FEATURES], sat_tr.rest_score)
     lo = quantiles[0.1].predict(sat_te[FEATURES])
     med = quantiles[0.5].predict(sat_te[FEATURES])
     hi = quantiles[0.9].predict(sat_te[FEATURES])
-    yt = sat_te.mid_score.values
+    yt = sat_te.rest_score.values
     score_range = {
         "n_test": int(len(yt)),
         "mae_median": round(float(np.mean(np.abs(yt - med))), 2),
-        "mae_predict_class_median": round(float(np.mean(np.abs(yt - np.median(sat_tr.mid_score)))), 2),
+        "mae_predict_class_median": round(float(np.mean(np.abs(yt - np.median(sat_tr.rest_score)))), 2),
         "coverage_80pct_interval": round(float(np.mean((yt >= lo) & (yt <= hi))), 4),
         "mean_interval_width": round(float(np.mean(hi - lo)), 2),
     }
@@ -313,8 +331,9 @@ def main() -> None:
     metrics = {
         "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "dataset": "OULAD (Kuzilek et al. 2017, CC BY 4.0)",
-        "task": "Predict a poor 'midsem' (first TMA after the first third of the module: score < 40 or not "
-                "submitted) using only data available by the end of the first third.",
+        "task": "Right after the midsem (first TMA after the first third of the module, 34-49% of the way "
+                "through), predict a poor final result (fail or withdraw) using only data available by then.",
+        "score_range_target": "average score on the assessments after the midsem (TMAs, quizzes, exam)",
         "split": {"train_presentations": sorted(train.code_presentation.unique().tolist()),
                   "test_presentation": TEST_PRESENTATION,
                   "n_train": int(len(train)), "n_test": int(len(test)),
@@ -326,7 +345,7 @@ def main() -> None:
         "threshold_rule": "maximise F2 on grouped 5-fold out-of-fold predictions (training presentations only)",
         "model": {"name": "Gradient boosting (HistGradientBoostingClassifier, monotonic constraints)", **gbm},
         "logistic_regression": {"threshold": round(thr_lr, 3), **lr},
-        "rule_baseline": {"name": "Flag if bottom-quartile engagement OR any missed/<40 assessment so far",
+        "rule_baseline": {"name": "Flag if the midsem was failed (<40) or missed, OR bottom-quartile engagement",
                           **base},
         "same_flag_budget": same_budget,
         "per_test_module": per_module,
