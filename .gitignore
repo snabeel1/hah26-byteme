@@ -9,3 +9,4 @@ dist/
 *.RData
 .DS_Store
 backend/keys.py
+pitch/deck/build/

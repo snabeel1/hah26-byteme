@@ -77,7 +77,7 @@ export function StudentDetail({ id, course, demoMode, onBack }:
               <Sparkline values={c.attendance_weekly} />
             </div>
             <div className="text-right">
-              <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>Predicted avg on the rest of the course</div>
+              <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>Predicted avg, rest of course</div>
               <RangeBar range={c.score_range} />
             </div>
           </div>
