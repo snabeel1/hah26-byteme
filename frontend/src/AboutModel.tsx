@@ -77,7 +77,7 @@ export function AboutModel({ onClose }: { onClose: () => void }) {
             <div>
               <h3 className="mt-0 mb-2 text-[13px] uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>AI question tagger</h3>
               <p className="m-0">
-                vs official CLO tags on the {m.question_tagger.paper}:{' '}
+                vs the official learning-outcome (CLO) tags on the {m.question_tagger.paper}:{' '}
                 <b style={{ color: 'var(--text-primary)' }}>{Math.round(m.question_tagger.agreement * 100)}%</b> agreement
                 ({Math.round(m.question_tagger.marks_weighted_agreement * 100)}% marks-weighted).
               </p>
@@ -95,7 +95,7 @@ export function AboutModel({ onClose }: { onClose: () => void }) {
 
           <p className="m-0 text-xs" style={{ color: 'var(--text-muted)' }}>
             Honest limits: trained on Open University data, not BITS data; the demo class is fully synthetic.
-            Next step is a consented pilot with real LMS data. Students opt in, and risk is only ever framed
+            Next step is a consented pilot with real course-website data. Students opt in, and risk is only ever framed
             as an offer of help.
           </p>
         </div>

@@ -11,7 +11,7 @@
         "Pipeline data hazards & forwarding"
       ],
       "requested_help": "TA slot",
-      "summary": "Aisha says the midsems came in a pile-up of four exams in five days and she fell behind; she is lost on pipeline hazards and worried the compre week repeats it. She would take a TA slot this week and help asking for some flexibility.",
+      "summary": "Aisha says the midsems came in a pile-up of four exams in five days and she fell behind; she is lost on pipeline hazards and worried the end-sem exam week repeats it. She would take a TA slot this week and help asking for some flexibility.",
       "urgent": false,
       "transcript": [
         {
@@ -36,11 +36,11 @@
         },
         {
           "role": "user",
-          "text": "Both. And the compres are four exams in nine days again, so I'm worried it'll happen twice."
+          "text": "Both. And the end-sem exams are four in nine days again, so I'm worried it'll happen twice."
         },
         {
           "role": "agent",
-          "text": "Understood. I can set up a TA consultation slot on pipelining this week, and help you draft a request to your instructor about the heavy compre window. You'll see both on your student app. You've got time to turn this around."
+          "text": "Understood. I can set up a TA consultation slot on pipelining this week, and help you draft a request to your instructor about the heavy end-sem exam window. You'll see both on your student app. You've got time to turn this around."
         }
       ]
     },

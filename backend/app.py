@@ -301,6 +301,7 @@ class ChatReq(BaseModel):
     course: str
     student_id: str | None = None
     messages: list[dict]
+    audience: str = "staff"  # "student" on the student's own dashboard
 
 
 @app.post("/api/chat")
@@ -310,4 +311,5 @@ def chat_endpoint(body: ChatReq):
     if body.student_id:
         student_by_id(body.student_id)
     checkin = CALLS.get(body.student_id, {}).get("result") if body.student_id else None
-    return chat.answer(body.messages, course, body.student_id, checkin)
+    return chat.answer(body.messages, course, body.student_id, checkin,
+                       "student" if body.audience == "student" else "staff")

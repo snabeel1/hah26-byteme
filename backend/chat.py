@@ -16,7 +16,7 @@ MAX_TURNS = 12  # keep the prompt small and fast
 
 SYSTEM = """You are Radar Assistant inside Midsem Radar, a tool that helps university course teams and \
 students recover after the midsems and get through the heavy weeks still ahead (quizzes, \
-compres). Risk means the chance of a poor final result. You are talking to {audience}.
+end-sem exams). Risk means the chance of a poor final result. You are talking to {audience}.
 
 Rules:
 - Answer ONLY from the CONTEXT below. If something is not in it, say you don't have that data.
@@ -25,10 +25,11 @@ the real numbers. Don't repeat advice you already gave earlier in the conversati
 - Risk is an offer of help, never a label. Don't call anyone a "failing" or "weak" student; talk \
 about what is getting in the way and what would help.
 - Suggest at most two next steps, only ones that exist: the what-if simulator (sliders for \
-attendance, next quiz, on-time submissions, LMS activity), the AI check-in (a short, optional PHONE \
+attendance, next quiz, on-time submissions, time on the course website), the AI check-in (a short, optional PHONE \
 call from a voice agent that asks what is getting in the way), a Self-Advocate extension request \
 (the student reviews and sends it), a TA slot on a weak topic, Marks at Stake to prioritise revision.
-- Never promise an extension or a grade. Grade bands are estimates under relative grading.
+- Never promise an extension or a grade. Grade bands are estimates (the course is graded on a curve).
+- Say 'end-sem exam', never 'compre'; say 'course website', never 'LMS'.
 - If anyone mentions self-harm or being in danger, gently point them to the campus counsellor and \
 local emergency services, and nothing else.
 - All students here are synthetic demo data; never invent personal details.
@@ -95,23 +96,23 @@ def student_context(course: str, sid: str, checkin: dict | None) -> str:
                  + "; ".join(f"{e['course']} {e['name']} {e['weight_pct']}% on {e['date']}" for e in clash["events"]))
     m = domain.marks_at_stake(s, course)
     if m:
-        lines.append(f"Compre Marks at Stake in {course} (past-compre share x weakness from midsem/tutorials, out of {m['compre_total_marks']}): "
+        lines.append(f"End-sem exam marks at stake in {course} (share of past end-sem exams x weakness from midsem/tutorials, out of {m['compre_total_marks']}): "
                      + "; ".join(f"{t['topic']} {t['marks_at_stake']} marks ({t['avg_share_pct']}% of past "
-                                 f"compres, student proficiency {_pct(t['proficiency'])})"
+                                 f"end-sem exams, student proficiency {_pct(t['proficiency'])})"
                                  for t in m["topics"][:4] if t["marks_at_stake"] is not None))
     df_c = scoring.score_course(course)
     rr = df_c[df_c.id == sid].iloc[0]
     f = domain.grade_forecast(s, course, scoring.STUDENTS,
                               (round(rr.score_lo), round(rr.score_mid), round(rr.score_hi)))
     if m and m["still_to_learn"]:
-        lines.append(f"Not assessed yet (taught after the midsem), share of past compres: "
+        lines.append(f"Not assessed yet (taught after the midsem), share of past end-sem exams: "
                      + "; ".join(f"{t['topic']} {t['avg_share_pct']}%" for t in m["still_to_learn"]))
     mids = s["courses"][course]["midsem_by_topic"]
     lines.append(f"Midsem marks by topic in {course}: " + "; ".join(f"{t['topic']} {t['marks']}/{t['out_of']}" for t in mids))
     lines.append(f"Grade forecast {course}: {f['completed_weight_pct']}% of the grade done; needed average on the "
                  f"remaining {f['remaining_weight_pct']}%: "
                  + ", ".join(f"{b['grade']} {b['needed_avg_pct_remaining']}% ({b['status']})" for b in f["bands"] if b["reachable"])
-                 + f". Stay above {f['nc_floor_avg_pct_remaining']}% to clear the NC floor (estimate).")
+                 + f". Stay above {f['nc_floor_avg_pct_remaining']}% to stay clear of the fail line (NC, estimate).")
     if checkin:
         lines.append(f"Check-in call result: reason {checkin.get('reason_category')}"
                      f"{' + ' + ', '.join(checkin.get('secondary') or []) if checkin.get('secondary') else ''}. "
@@ -135,7 +136,7 @@ def fallback_answer(question: str, course: str, sid: str | None, checkin: dict |
             top = [t for t in m["topics"] if t["marks_at_stake"] is not None][:3]
             return ("Start where the most marks are at stake:\n" +
                     "\n".join(f"- **{t['topic']}**: about {t['marks_at_stake']} marks "
-                              f"({t['avg_share_pct']}% of past compres)" for t in top) +
+                              f"({t['avg_share_pct']}% of past end-sem exams)" for t in top) +
                     "\nA TA slot on the first one this week is the fastest win.")
         if any(w in q for w in ["grade", "need", "pass", "nc", "score"]):
             f = domain.grade_forecast(s, course, scoring.STUDENTS,
@@ -143,7 +144,7 @@ def fallback_answer(question: str, course: str, sid: str | None, checkin: dict |
             bands = [b for b in f["bands"] if b["reachable"]][:4]
             return (f"{f['remaining_weight_pct']}% of {course} is still to play for. Estimated average needed "
                     "on the remaining work: " + ", ".join(f"{b['grade']} {b['needed_avg_pct_remaining']}%" for b in bands)
-                    + f". To stay clear of the NC floor, keep above {f['nc_floor_avg_pct_remaining']}%.")
+                    + f". To stay clear of the fail line (NC), keep above {f['nc_floor_avg_pct_remaining']}%.")
         if any(w in q for w in ["week", "clash", "extension", "exam", "schedule"]):
             return (f"{clash['window_start']} to {clash['window_end']} has {clash['note']}. "
                     "The Self-Advocate card can draft a polite extension request with that evidence; "
@@ -165,13 +166,21 @@ def fallback_answer(question: str, course: str, sid: str | None, checkin: dict |
 
 
 # ---------------------------------------------------------------- entry point
-def answer(messages: list[dict], course: str, sid: str | None, checkin: dict | None) -> dict:
+def answer(messages: list[dict], course: str, sid: str | None, checkin: dict | None,
+           audience_kind: str = "staff") -> dict:
     question = next((m["content"] for m in reversed(messages) if m["role"] == "user"), "")
     if llm.llm_available():
         try:
             context = student_context(course, sid, checkin) if sid else class_context(course)
-            audience = (f"a course team member looking at {next(x['name'] for x in scoring.STUDENTS if x['id'] == sid)}'s "
-                        "page (the student can see the same view)") if sid else "a professor looking at their class"
+            name = next(x["name"] for x in scoring.STUDENTS if x["id"] == sid) if sid else None
+            if sid and audience_kind == "student":
+                audience = (f"{name}, the student, on their own private dashboard. Speak to them directly as "
+                            "'you', warmly, like a supportive senior. Never say 'risk', 'at risk' or 'failing': call "
+                            "it their 'chance of a poor finish'. Their check-in button is called 'Call me now'")
+            elif sid:
+                audience = f"a course team member looking at {name}'s page"
+            else:
+                audience = "a professor looking at their class"
             system = SYSTEM.format(audience=audience, context=context)
             convo = [{"role": m["role"], "content": str(m["content"])[:2000]}
                      for m in messages[-MAX_TURNS:] if m["role"] in ("user", "assistant")]

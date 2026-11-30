@@ -99,7 +99,7 @@ def reasons_for(student: dict, course: str, row: pd.Series) -> list[str]:
         out.append(f"{other['name']} {other['score']}/{other['out_of']}, below the class average "
                    f"({_class_avg(course, other['name']):.1f})")
     if row.lms_pct <= 0.25 and len(out) < 4:
-        out.append("LMS activity well below the class")
+        out.append("Rarely on the course website, well below the class")
     if not out:
         out.append("No single red flag; overall engagement slightly below the class")
     return out[:4]

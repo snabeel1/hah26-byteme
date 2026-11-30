@@ -6,12 +6,18 @@ type Msg = { role: 'user' | 'assistant'; content: string; method?: string }
 const CLASS_PROMPTS = [
   'Who needs help first this week?',
   'What is the most common reason students are struggling?',
-  'How heavy is the compre window for my class?',
+  'How heavy is the end-sem exam window for my class?',
 ]
 const STUDENT_PROMPTS = [
   'Why is the risk this high?',
-  'Which topics cost the most marks in the compre?',
+  'Which topics cost the most marks in the end-sem exam?',
   'What do I need in the remaining work for a B?',
+  'Should I ask for an extension?',
+]
+const MY_PROMPTS = [
+  'Why is my risk this high?',
+  'What should I revise first for the end-sem exam?',
+  'What do I need on the rest for a B?',
   'Should I ask for an extension?',
 ]
 
@@ -40,8 +46,9 @@ function Rich({ text }: { text: string }) {
   return <>{blocks}</>
 }
 
-export function ChatWidget({ course, studentId, studentName }:
-  { course: string; studentId: string | null; studentName?: string }) {
+export function ChatWidget({ course, studentId, studentName, audience = 'staff' }:
+  { course: string; studentId: string | null; studentName?: string; audience?: 'staff' | 'student' }) {
+  const mine = audience === 'student' && !!studentId
   const [open, setOpen] = useState(false)
   const [msgs, setMsgs] = useState<Msg[]>([])
   const [input, setInput] = useState('')
@@ -49,7 +56,7 @@ export function ChatWidget({ course, studentId, studentName }:
   const scroller = useRef<HTMLDivElement>(null)
 
   // New context (course or student) = new conversation
-  useEffect(() => { setMsgs([]) }, [course, studentId])
+  useEffect(() => { setMsgs([]) }, [course, studentId, audience])
   useEffect(() => { scroller.current?.scrollTo({ top: 1e9, behavior: 'smooth' }) }, [msgs, busy])
 
   const send = async (text: string) => {
@@ -61,7 +68,7 @@ export function ChatWidget({ course, studentId, studentName }:
       const res = await fetch('/api/chat', {
         method: 'POST', headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
-          course, student_id: studentId,
+          course, student_id: studentId, audience: mine ? 'student' : 'staff',
           messages: next.map(m => ({ role: m.role, content: m.content })),
         }),
       })
@@ -72,8 +79,8 @@ export function ChatWidget({ course, studentId, studentName }:
     } finally { setBusy(false) }
   }
 
-  const prompts = studentId ? STUDENT_PROMPTS : CLASS_PROMPTS
-  const subject = studentId ? `${studentName ?? 'this student'} · ${course}` : `${course} class`
+  const prompts = mine ? MY_PROMPTS : studentId ? STUDENT_PROMPTS : CLASS_PROMPTS
+  const subject = mine ? `your ${course} data` : studentId ? `${studentName ?? 'this student'} · ${course}` : `${course} class`
 
   return (
     <>
@@ -103,7 +110,7 @@ export function ChatWidget({ course, studentId, studentName }:
             {msgs.length === 0 && (
               <div className="fade-up">
                 <p className="mt-1 mb-3" style={{ color: 'var(--text-secondary)' }}>
-                  Ask anything about {studentId ? `${studentName ?? 'this student'}'s` : 'your class\''} risk, the heavy week, what to revise or what grade is still reachable.
+                  Ask anything about {mine ? 'your' : studentId ? `${studentName ?? 'this student'}'s` : 'your class\''} risk, the heavy week, what to revise or what grade is still reachable.
                 </p>
                 <div className="flex flex-col gap-2">
                   {prompts.map(p => (
@@ -138,7 +145,7 @@ export function ChatWidget({ course, studentId, studentName }:
           </div>
 
           <form onSubmit={e => { e.preventDefault(); send(input) }} className="flex gap-2 p-3" style={{ borderTop: '1px solid #2e2e2c' }}>
-            <input value={input} onChange={e => setInput(e.target.value)} placeholder="Ask about risk, topics, grades…"
+            <input value={input} onChange={e => setInput(e.target.value)} placeholder={mine ? 'Ask about your marks, topics, grades…' : 'Ask about risk, topics, grades…'}
               className="flex-1 px-3 py-2 rounded-xl text-sm outline-none"
               style={{ background: 'var(--surface-0)', color: 'var(--text-primary)', border: '1px solid var(--border)' }} />
             <button type="submit" disabled={busy || !input.trim()} aria-label="Send" className="px-3 rounded-xl cursor-pointer"

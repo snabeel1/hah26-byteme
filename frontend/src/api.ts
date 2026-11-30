@@ -126,8 +126,13 @@ export interface Meta {
   default_phone_hint: string | null
 }
 
+export interface CalendarEvent {
+  course: string; title: string; name: string; date: string; weight_pct: number; mode: string | null
+}
+
 export const api = {
   meta: () => j<Meta>(fetch('/api/meta')),
+  clashes: () => j<{ clashes: Clash[]; events: CalendarEvent[] }>(fetch('/api/clashes')),
   classView: (course: string) => j<ClassView>(fetch(`/api/class/${encodeURIComponent(course)}`)),
   student: (id: string) => j<StudentView>(fetch(`/api/student/${id}`)),
   whatif: (id: string, body: object) => j<WhatIfResult>(

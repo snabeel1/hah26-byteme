@@ -18,13 +18,21 @@ PAPERS = json.loads((ROOT / "data" / "past_papers_tagged.json").read_text(encodi
 AS_OF = json.loads((ROOT / "data" / "demo_class.json").read_text(encoding="utf-8"))["as_of"]
 
 
+# Plain-English names for outside readers; the data keeps the handout names.
+DISPLAY = {"Compre": "End-sem exam", "Lab Compre": "Final lab exam"}
+
+
+def display_name(component: str) -> str:
+    return DISPLAY.get(component, component)
+
+
 # ---------------------------------------------------------------- clash detector
 def all_events() -> list[dict]:
     evts = []
     for c in SCHEDULE["courses"]:
         for comp in c["components"]:
             if comp.get("date"):
-                evts.append({"course": c["code"], "title": c["title"], "name": comp["name"],
+                evts.append({"course": c["code"], "title": c["title"], "name": display_name(comp["name"]),
                              "date": comp["date"], "weight_pct": comp["weight_pct"],
                              "mode": comp.get("mode")})
     return sorted(evts, key=lambda e: e["date"])
@@ -41,8 +49,8 @@ def _windows(evts: list[dict], window_days: int, min_events: int) -> list[dict]:
             continue
         seen.add(key)
         span = (date.fromisoformat(max(e["date"] for e in inside)) - start).days + 1
-        kinds = {e["name"].split()[0] for e in inside}
-        label = (f"{len(inside)} compres" if kinds == {"Compre"} else
+        kinds = {e["name"] for e in inside}
+        label = (f"{len(inside)} end-sem exams" if kinds == {"End-sem exam"} else
                  f"{len(inside)} midsems" if kinds == {"Midsem"} else
                  f"{len(inside)} quizzes" if all(e["name"].lower().startswith("quiz") for e in inside) else
                  f"{len(inside)} evaluations")
@@ -136,14 +144,14 @@ def marks_at_stake(student: dict, course: str) -> dict | None:
     to_learn_marks = round(sum(i["expected_marks"] for i in to_learn), 1)
     headline = None
     if top:
-        headline = (f"About {at_stake_total:.0f} of {COMPRE_MARKS} compre marks are at stake on topics already "
+        headline = (f"About {at_stake_total:.0f} of {COMPRE_MARKS} end-sem exam marks are at stake on topics already "
                     f"taught, led by {top['topic']} ({top['marks_at_stake']:.0f} marks)")
         if to_learn:
             headline += f"; another {to_learn_marks:.0f} marks are on topics still to come"
     return {
         "course": course, "compre_total_marks": COMPRE_MARKS,
         "compre_weight_pct": compre["weight_pct"], "compre_date": compre.get("date"),
-        "based_on": sorted({f"{p['year']} Compre" for p in compres}),
+        "based_on": sorted({f"{p['year']} end-sem" for p in compres}),
         "topics": weak,
         "still_to_learn": to_learn,
         "still_to_learn_share_pct": round(sum(i["avg_share_pct"] for i in to_learn), 1),
@@ -194,7 +202,7 @@ def grade_forecast(student: dict, course: str, all_students: list[dict],
         "course": course,
         "earned_weighted_pct": round(earned, 1),
         "completed_weight_pct": done_weight,
-        "remaining": [{"name": r["name"], "weight_pct": r["weight_pct"], "date": r.get("date")}
+        "remaining": [{"name": display_name(r["name"]), "weight_pct": r["weight_pct"], "date": r.get("date")}
                       for r in remaining],
         "remaining_weight_pct": rem_weight,
         "projected_class_median_total": round(med_total, 1),
@@ -202,7 +210,7 @@ def grade_forecast(student: dict, course: str, all_students: list[dict],
         "bands": bands,
         "nc_floor_avg_pct_remaining": round(float(max(nc_pct, 0)), 1),
         "nc_rule": SCHEDULE["policies_common"]["nc_rule"],
-        "method_note": ("Band cut-offs estimated as multiples of the projected class median under "
-                        "relative grading; the NC floor (40% of class median) is the handout rule. "
-                        "Status compares each band with the model's predicted score on the remaining work."),
+        "method_note": ("BITS grades on a curve, so band cut-offs are estimated from the projected class "
+                        "median. The fail line is the official rule: under 40% of the class median total means "
+                        "NC (no credit). Status compares each band with the model's predicted score on the rest."),
     }
