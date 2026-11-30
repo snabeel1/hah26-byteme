@@ -8,3 +8,4 @@ dist/
 .next/
 *.RData
 .DS_Store
+backend/keys.py

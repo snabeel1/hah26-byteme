@@ -42,7 +42,7 @@ Prerequisites: Python 3.12+, Node 20+.
 # backend
 python -m venv .venv
 .venv/Scripts/pip install -r requirements.txt           # (Linux/mac: .venv/bin/pip)
-cp .env.example .env                                     # set DEMO_MODE=1 for offline demo
+cp backend/keys.example.py backend/keys.py              # fill in your keys (gitignored); or use .env
 .venv/Scripts/python -m uvicorn backend.app:app --port 8000
 
 # frontend (second terminal)
@@ -57,6 +57,8 @@ To retrain from scratch (downloads ~40 MB of OULAD into gitignored `data/raw/`):
 .venv/Scripts/python ml/eval_reason_classifier.py        # reason-classifier numbers
 .venv/Scripts/python ml/eval_question_tagger.py          # needs GROQ_API_KEY
 ```
+
+**Where keys go.** Put API keys and the demo phone number in `backend/keys.py` (copied from `backend/keys.example.py`) or in `.env` (copied from `.env.example`). Both are gitignored; `keys.py` wins where both set a value. Never put keys in any other file: this repo is public.
 
 **Demo vs live mode.** `DEMO_MODE=1` (or missing keys) keeps everything offline: the check-in call "rings" and returns a seeded result, clearly badged *DEMO MODE* in the UI. With ElevenLabs keys set and `DEMO_MODE=0`, "Check in" places a real phone call to `DEMO_STUDENT_PHONE` through the ElevenLabs Conversational AI outbound-call API (Twilio), and the dashboard polls the conversations API for the transcript and analysis. LLM features (reason classification, Self-Advocate polish, question tagger) run on **Groq** when `GROQ_API_KEY` is set (model `openai/gpt-oss-120b` by default, override with `GROQ_MODEL`) and fall back to offline implementations otherwise: a keyword classifier and a fixed email template, both labelled in the UI.
 
