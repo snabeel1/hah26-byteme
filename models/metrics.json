@@ -1,0 +1,194 @@
+{
+  "generated_at": "2026-11-30T18:42:40+00:00",
+  "dataset": "OULAD (Kuzilek et al. 2017, CC BY 4.0)",
+  "task": "Predict a poor 'midsem' (first TMA after the first third of the module: score < 40 or not submitted) using only data available by the end of the first third.",
+  "split": {
+    "train_presentations": [
+      "2013B",
+      "2013J",
+      "2014B"
+    ],
+    "test_presentation": "2014J",
+    "n_train": 17186,
+    "n_test": 8534,
+    "n_train_module_presentations": 15,
+    "n_test_module_presentations": 7,
+    "poor_rate_train": 0.2958,
+    "poor_rate_test": 0.2504
+  },
+  "features": {
+    "att_pct": "Attendance / regular engagement (percentile in class)",
+    "trend_pct": "Recent vs early engagement (percentile in class)",
+    "score_pct": "Quiz / assessment scores so far (percentile in class)",
+    "on_time_frac": "Share of submissions on time",
+    "missed_frac": "Share of submissions missed",
+    "lms_pct": "LMS activity (percentile in class)"
+  },
+  "threshold": 0.14,
+  "threshold_rule": "maximise F2 on grouped 5-fold out-of-fold predictions (training presentations only)",
+  "model": {
+    "name": "Gradient boosting (HistGradientBoostingClassifier, monotonic constraints)",
+    "roc_auc": 0.8953,
+    "pr_auc": 0.81,
+    "f1": 0.5971,
+    "f2": 0.7508,
+    "recall": 0.9064,
+    "precision": 0.4452,
+    "flag_rate": 0.5098,
+    "brier": 0.0982
+  },
+  "logistic_regression": {
+    "threshold": 0.14,
+    "roc_auc": 0.8891,
+    "pr_auc": 0.7876,
+    "f1": 0.5952,
+    "f2": 0.7504,
+    "recall": 0.9083,
+    "precision": 0.4426,
+    "flag_rate": 0.5138
+  },
+  "rule_baseline": {
+    "name": "Flag if bottom-quartile engagement OR any missed/<40 assessment so far",
+    "roc_auc": null,
+    "pr_auc": null,
+    "f1": 0.6057,
+    "f2": 0.6782,
+    "recall": 0.737,
+    "precision": 0.514,
+    "flag_rate": 0.359
+  },
+  "same_flag_budget": {
+    "flagged": 3064,
+    "recall_model": 0.8245,
+    "recall_rule": 0.737,
+    "precision_model": 0.5751,
+    "precision_rule": 0.514
+  },
+  "per_test_module": [
+    {
+      "module": "AAA",
+      "n": 335,
+      "poor_rate": 0.125,
+      "roc_auc": 0.8866,
+      "recall": 0.9286,
+      "f1": 0.3628
+    },
+    {
+      "module": "BBB",
+      "n": 1721,
+      "poor_rate": 0.167,
+      "roc_auc": 0.8582,
+      "recall": 0.8299,
+      "f1": 0.4467
+    },
+    {
+      "module": "CCC",
+      "n": 1768,
+      "poor_rate": 0.431,
+      "roc_auc": 0.8918,
+      "recall": 0.9764,
+      "f1": 0.7086
+    },
+    {
+      "module": "DDD",
+      "n": 1370,
+      "poor_rate": 0.227,
+      "roc_auc": 0.8803,
+      "recall": 0.8585,
+      "f1": 0.6007
+    },
+    {
+      "module": "EEE",
+      "n": 960,
+      "poor_rate": 0.219,
+      "roc_auc": 0.8863,
+      "recall": 0.8524,
+      "f1": 0.5831
+    },
+    {
+      "module": "FFF",
+      "n": 1707,
+      "poor_rate": 0.222,
+      "roc_auc": 0.9105,
+      "recall": 0.8997,
+      "f1": 0.6078
+    },
+    {
+      "module": "GGG",
+      "n": 673,
+      "poor_rate": 0.215,
+      "roc_auc": 0.8848,
+      "recall": 0.8828,
+      "f1": 0.5356
+    }
+  ],
+  "fairness": {
+    "gender": {
+      "groups": [
+        {
+          "group": "F",
+          "n": 3629,
+          "poor_rate": 0.219,
+          "roc_auc": 0.8767,
+          "recall": 0.8717,
+          "false_positive_rate": 0.3793,
+          "flag_rate": 0.4872
+        },
+        {
+          "group": "M",
+          "n": 4905,
+          "poor_rate": 0.274,
+          "roc_auc": 0.9062,
+          "recall": 0.927,
+          "false_positive_rate": 0.3758,
+          "flag_rate": 0.5266
+        }
+      ],
+      "recall_gap": 0.0553,
+      "fpr_gap": 0.0035
+    },
+    "disability": {
+      "groups": [
+        {
+          "group": "N",
+          "n": 7772,
+          "poor_rate": 0.243,
+          "roc_auc": 0.8971,
+          "recall": 0.9089,
+          "false_positive_rate": 0.3692,
+          "flag_rate": 0.5004
+        },
+        {
+          "group": "Y",
+          "n": 762,
+          "poor_rate": 0.325,
+          "roc_auc": 0.8773,
+          "recall": 0.8871,
+          "false_positive_rate": 0.4708,
+          "flag_rate": 0.6063
+        }
+      ],
+      "recall_gap": 0.0218,
+      "fpr_gap": 0.1016
+    }
+  },
+  "score_range": {
+    "n_test": 6722,
+    "mae_median": 10.32,
+    "mae_predict_class_median": 13.57,
+    "coverage_80pct_interval": 0.7621,
+    "mean_interval_width": 31.11
+  },
+  "permutation_importance_auc_drop": {
+    "att_pct": 0.0157,
+    "trend_pct": 0.0168,
+    "score_pct": 0.0501,
+    "on_time_frac": 0.0399,
+    "missed_frac": 0.0636,
+    "lms_pct": 0.0007
+  },
+  "environment": {
+    "python": "3.12.10",
+    "sklearn": "1.6.1"
+  }
+}
