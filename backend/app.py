@@ -32,8 +32,10 @@ CALLS: dict[str, dict] = {}  # student_id -> {mode, started, conversation_id?, r
 def demo_mode() -> bool:
     if os.environ.get("DEMO_MODE") == "1":
         return True
-    return not all(os.environ.get(k) for k in
-                   ["ELEVENLABS_API_KEY", "ELEVENLABS_AGENT_ID", "ELEVENLABS_AGENT_PHONE_NUMBER_ID"])
+    has_number = bool(os.environ.get("ELEVENLABS_AGENT_PHONE_NUMBER_ID")
+                      or os.environ.get("TWILIO_PHONE_NUMBER"))
+    return not (has_number and os.environ.get("ELEVENLABS_API_KEY")
+                and os.environ.get("ELEVENLABS_AGENT_ID"))
 
 
 def student_by_id(sid: str) -> dict:

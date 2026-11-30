@@ -60,6 +60,8 @@ To retrain from scratch (downloads ~40 MB of OULAD into gitignored `data/raw/`):
 
 **Where keys go.** Put API keys and the demo phone number in `backend/keys.py` (copied from `backend/keys.example.py`) or in `.env` (copied from `.env.example`). Both are gitignored; `keys.py` wins where both set a value. Never put keys in any other file: this repo is public.
 
+**Phone calls (Twilio).** Calls go out from your Twilio number through ElevenLabs. Import the number once in ElevenLabs (Phone Numbers > Import from Twilio); ElevenLabs keeps the Twilio credentials, so the app needs no Twilio SID or token. Then set `TWILIO_PHONE_NUMBER` to that number and the backend looks up its ElevenLabs ID (`GET /v1/convai/phone-numbers`), or set `ELEVENLABS_AGENT_PHONE_NUMBER_ID` directly. `DEMO_STUDENT_PHONE` is the phone that gets called.
+
 **Demo vs live mode.** `DEMO_MODE=1` (or missing keys) keeps everything offline: the check-in call "rings" and returns a seeded result, clearly badged *DEMO MODE* in the UI. With ElevenLabs keys set and `DEMO_MODE=0`, "Check in" places a real phone call to `DEMO_STUDENT_PHONE` through the ElevenLabs Conversational AI outbound-call API (Twilio), and the dashboard polls the conversations API for the transcript and analysis. LLM features (reason classification, Self-Advocate polish, question tagger) run on **Groq** when `GROQ_API_KEY` is set (model `openai/gpt-oss-120b` by default, override with `GROQ_MODEL`) and fall back to offline implementations otherwise: a keyword classifier and a fixed email template, both labelled in the UI.
 
 ## 3. The AI / data component
