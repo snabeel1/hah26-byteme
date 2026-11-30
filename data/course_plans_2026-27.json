@@ -1,0 +1,57 @@
+{
+  "CS F342": {
+    "1": "Intro to computer architecture",
+    "2": "MIPS ISA basics",
+    "3": "MIPS procedures & branch addressing",
+    "4": "Performance, Amdahl's law",
+    "5": "Fixed point arithmetic, Booth's algorithm",
+    "6": "Floating point arithmetic",
+    "7": "Building a datapath",
+    "8": "Control path design",
+    "9": "Pipelining design issues",
+    "10": "Pipeline data hazards & forwarding",
+    "11": "Control hazards & branch prediction",
+    "12": "Cache mapping",
+    "13": "Cache performance",
+    "14": "Basic cache optimisations"
+  },
+  "CS F351": {
+    "1": "Intro to ToC",
+    "2": "Formal language foundations, closures",
+    "3": "DFA",
+    "4": "NFA, NFA-DFA equivalence",
+    "5": "Regular languages, FA-RE equivalence",
+    "6": "Context-free grammars",
+    "7": "Pushdown automata",
+    "8": "CFL properties & parsing",
+    "9": "Turing machine basics",
+    "10": "Recursive & RE languages, TM extensions",
+    "11": "Computability foundations",
+    "12": "Decidability & undecidability"
+  },
+  "CS F372": {
+    "1": "OS intro & architectures",
+    "2": "Types of OS",
+    "3": "Memory intro & OS activities",
+    "4": "OS services, system calls, structure",
+    "5": "Processes, PCB, IPC, context switch",
+    "6": "CPU scheduling (FCFS, SJF, priority, RR, MLQ, MLFQ, real-time)",
+    "7": "Synchronisation, critical section, Peterson",
+    "8": "Hardware sync, semaphores, classical problems",
+    "9": "Deadlock concepts",
+    "10": "Deadlock strategies, Banker's algorithm",
+    "11+": "Memory management, virtual memory, storage (later in semester)"
+  },
+  "MGTS F211": {
+    "1": "Organisations and managers",
+    "2": "Approaches to management",
+    "3": "Planning",
+    "4": "Organising",
+    "5": "Staffing / HR",
+    "6": "Directing",
+    "7": "Controlling",
+    "8": "Marketing",
+    "9+": "Decision making and other functional areas"
+  },
+  "_note": "Week numbers from each 2026-27 handout. Semester started around 25 Aug 2026, so midsem week (19-23 Oct) is roughly week 8-9."
+}

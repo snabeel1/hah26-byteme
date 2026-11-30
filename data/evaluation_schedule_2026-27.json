@@ -1,0 +1,330 @@
+{
+  "semester": "First Semester 2026-27, BITS Pilani Dubai Campus",
+  "source": "Course Handout Part II for each course (dated 25 Aug 2026). Extracted by hand; verify against LMS before demo.",
+  "policies_common": {
+    "min_attendance_for_compre_pct": 60,
+    "nc_rule": "Student must obtain at least 40% of the class median total to clear the course, else may be awarded NC",
+    "grading": "Relative grading; mid-semester grade shown after the first few components"
+  },
+  "courses": [
+    {
+      "code": "CS F342",
+      "title": "Computer Architecture",
+      "components": [
+        {
+          "name": "Lab Evaluation I",
+          "weight_pct": 10,
+          "date": null,
+          "session": "continuous",
+          "mode": "open book"
+        },
+        {
+          "name": "Midsem",
+          "weight_pct": 25,
+          "date": "2026-10-21",
+          "session": "AN",
+          "duration_min": 90,
+          "mode": "open book"
+        },
+        {
+          "name": "Quiz",
+          "weight_pct": 5,
+          "date": "2026-11-19",
+          "session": "09:30-10:00",
+          "duration_min": 20,
+          "mode": "closed book"
+        },
+        {
+          "name": "Lab Evaluation II",
+          "weight_pct": 10,
+          "date": null,
+          "session": "continuous",
+          "mode": "open book"
+        },
+        {
+          "name": "Lab Compre",
+          "weight_pct": 15,
+          "date": null,
+          "session": "TBA",
+          "duration_min": 60,
+          "mode": "closed book"
+        },
+        {
+          "name": "Compre",
+          "weight_pct": 35,
+          "date": "2026-12-19",
+          "session": "AN",
+          "duration_min": 180,
+          "mode": "closed book"
+        }
+      ],
+      "clo_weight_by_component_pct": {
+        "Lab Evaluation I": {
+          "CLO1": 40,
+          "CLO2": 20
+        },
+        "Midsem": {
+          "CLO1": 55,
+          "CLO2": 20,
+          "CLO3": 25
+        },
+        "Quiz": {
+          "CLO2": 20,
+          "CLO3": 60,
+          "CLO5": 20
+        },
+        "Lab Evaluation II": {
+          "CLO4": 60,
+          "CLO5": 40
+        },
+        "Compre": {
+          "CLO1": 5,
+          "CLO2": 40,
+          "CLO3": 15,
+          "CLO4": 40,
+          "CLO5": 40
+        },
+        "_note": "Copied as printed in the handout table; some columns do not sum to 100 in the original."
+      },
+      "clos": {
+        "CLO1": "Performance criteria and arithmetic circuits",
+        "CLO2": "MIPS assembly programming",
+        "CLO3": "Single-cycle and multicycle datapath and control",
+        "CLO4": "Pipelining, forwarding, branch prediction",
+        "CLO5": "Memory hierarchy and cache"
+      }
+    },
+    {
+      "code": "CS F351",
+      "title": "Theory of Computation",
+      "components": [
+        {
+          "name": "Quiz 1",
+          "weight_pct": 15,
+          "date": "2026-10-03",
+          "duration_min": 30,
+          "mode": "open book"
+        },
+        {
+          "name": "Midsem",
+          "weight_pct": 30,
+          "date": "2026-10-19",
+          "session": "FN",
+          "duration_min": 90,
+          "mode": "closed book"
+        },
+        {
+          "name": "Quiz 2",
+          "weight_pct": 10,
+          "date": "2026-11-21",
+          "duration_min": 20,
+          "mode": "open book"
+        },
+        {
+          "name": "Assignment",
+          "weight_pct": 5,
+          "date": null,
+          "session": "TBA, take home",
+          "mode": "open book"
+        },
+        {
+          "name": "Compre",
+          "weight_pct": 40,
+          "date": "2026-12-16",
+          "session": "AN",
+          "duration_min": 180,
+          "mode": "closed book"
+        }
+      ],
+      "clo_weight_by_component_pct": {
+        "Quiz 1": {
+          "CLO1": 65,
+          "CLO2": 35
+        },
+        "Midsem": {
+          "CLO1": 25,
+          "CLO2": 55,
+          "CLO3": 20
+        },
+        "Quiz 2": {
+          "CLO3": 50,
+          "CLO4": 50
+        },
+        "Assignment": {
+          "CLO4": 20,
+          "CLO5": 80
+        },
+        "Compre": {
+          "CLO1": 10,
+          "CLO2": 10,
+          "CLO3": 30,
+          "CLO4": 30,
+          "CLO5": 20
+        }
+      },
+      "clos": {
+        "CLO1": "Alphabets, strings, languages, closure, proof techniques",
+        "CLO2": "Finite automata and regular expressions",
+        "CLO3": "CFGs and pushdown automata",
+        "CLO4": "Turing machines",
+        "CLO5": "Decidability and complexity"
+      }
+    },
+    {
+      "code": "CS F372",
+      "title": "Operating Systems",
+      "components": [
+        {
+          "name": "Quiz I",
+          "weight_pct": 15,
+          "date": "2026-10-08",
+          "session": "Th3",
+          "duration_min": 20,
+          "mode": "open book"
+        },
+        {
+          "name": "Midsem",
+          "weight_pct": 25,
+          "date": "2026-10-22",
+          "session": "FN",
+          "duration_min": 90,
+          "mode": "closed book"
+        },
+        {
+          "name": "Quiz II",
+          "weight_pct": 10,
+          "date": "2026-11-12",
+          "session": "Th3",
+          "duration_min": 20,
+          "mode": "open book"
+        },
+        {
+          "name": "Assignment",
+          "weight_pct": 10,
+          "date": null,
+          "session": "TBA",
+          "mode": "open book"
+        },
+        {
+          "name": "Compre",
+          "weight_pct": 40,
+          "date": "2026-12-21",
+          "session": "AN",
+          "duration_min": 180,
+          "mode": "closed book"
+        }
+      ],
+      "clo_weight_by_component_pct": {
+        "Quiz I": {
+          "CLO1": 70,
+          "CLO2": 30
+        },
+        "Midsem": {
+          "CLO1": 20,
+          "CLO2": 60,
+          "CLO3": 20
+        },
+        "Quiz II": {
+          "CLO3": 60,
+          "CLO4": 40
+        },
+        "Assignment": {
+          "CLO4": 40,
+          "CLO5": 60
+        },
+        "Compre": {
+          "CLO1": 10,
+          "CLO2": 10,
+          "CLO3": 20,
+          "CLO4": 20,
+          "CLO5": 40
+        }
+      }
+    },
+    {
+      "code": "MGTS F211",
+      "title": "Principles of Management",
+      "components": [
+        {
+          "name": "Quiz 1",
+          "weight_pct": 10,
+          "date": null,
+          "session": "TBA",
+          "duration_min": 20,
+          "mode": "closed book"
+        },
+        {
+          "name": "Midsem",
+          "weight_pct": 30,
+          "date": "2026-10-23",
+          "duration_min": 90,
+          "mode": "open book"
+        },
+        {
+          "name": "Assignment/Presentation",
+          "weight_pct": 20,
+          "date": null,
+          "session": "TBA",
+          "mode": "open book"
+        },
+        {
+          "name": "Compre",
+          "weight_pct": 40,
+          "date": "2026-12-24",
+          "duration_min": 180,
+          "mode": "closed book"
+        }
+      ],
+      "clo_weight_by_component_pct": {
+        "Quiz 1": {
+          "CLO1": 70,
+          "CLO2": 30
+        },
+        "Midsem": {
+          "CLO1": 20,
+          "CLO2": 60,
+          "CLO3": 20
+        },
+        "Assignment/Presentation": {
+          "CLO3": 60,
+          "CLO4": 40
+        },
+        "Compre": {
+          "CLO1": 10,
+          "CLO2": 10,
+          "CLO3": 20,
+          "CLO4": 60
+        }
+      }
+    }
+  ],
+  "known_clashes_for_demo": [
+    {
+      "window": "2026-10-19 to 2026-10-23",
+      "items": [
+        "CS F351 Midsem 30% (Mon 19 FN)",
+        "CS F342 Midsem 25% (Wed 21 AN)",
+        "CS F372 Midsem 25% (Thu 22 FN)",
+        "MGTS F211 Midsem 30% (Fri 23)"
+      ],
+      "note": "4 midsems in 5 days"
+    },
+    {
+      "window": "2026-11-12 to 2026-11-21",
+      "items": [
+        "CS F372 Quiz II (12 Nov)",
+        "CS F342 Quiz (19 Nov)",
+        "CS F351 Quiz 2 (21 Nov)"
+      ]
+    },
+    {
+      "window": "2026-12-16 to 2026-12-24",
+      "items": [
+        "CS F351 Compre (16 Dec)",
+        "CS F342 Compre (19 Dec)",
+        "CS F372 Compre (21 Dec)",
+        "MGTS F211 Compre (24 Dec)"
+      ]
+    }
+  ]
+}

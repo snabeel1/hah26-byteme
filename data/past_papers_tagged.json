@@ -1,0 +1,1427 @@
+{
+  "source": "Past BITS Pilani Dubai papers provided by the team. Question text is summarised in our own words; raw papers are not redistributed.",
+  "papers": [
+    {
+      "course": "CS F342",
+      "year": "2024-25",
+      "component": "Midsem",
+      "mode": "open book",
+      "weight_pct_printed": 25,
+      "date": "2024-10-24",
+      "total_marks": 50,
+      "topic_share_pct": {
+        "Single-cycle datapath & control": 32.0,
+        "Pipeline data hazards & forwarding": 24.0,
+        "Performance & Amdahl's law": 20.0,
+        "Floating point": 12.0,
+        "MIPS ISA (programming, encoding, addressing)": 12.0
+      },
+      "questions": [
+        {
+          "id": "Q1",
+          "marks": 10,
+          "topic": "Performance & Amdahl's law",
+          "summary": "Pick best processor-compiler combination from CPI mix and clock rates"
+        },
+        {
+          "id": "Q2",
+          "marks": 6,
+          "topic": "Floating point",
+          "summary": "Convert a custom 8-bit IEEE-style float to decimal"
+        },
+        {
+          "id": "Q3",
+          "marks": 6,
+          "topic": "MIPS ISA (programming, encoding, addressing)",
+          "summary": "Compute label addresses / branch and jump fields for a linear search routine"
+        },
+        {
+          "id": "Q4a",
+          "marks": 8,
+          "topic": "Single-cycle datapath & control",
+          "summary": "Control signals for two custom fused instructions on a modified single-cycle datapath"
+        },
+        {
+          "id": "Q4b",
+          "marks": 8,
+          "topic": "Single-cycle datapath & control",
+          "summary": "Minimum execution time per instruction from stage latencies"
+        },
+        {
+          "id": "Q5",
+          "marks": 12,
+          "topic": "Pipeline data hazards & forwarding",
+          "summary": "Optimal 5-stage pipeline schedule with forwarding"
+        }
+      ]
+    },
+    {
+      "course": "CS F342",
+      "year": "2024-25",
+      "component": "Quiz",
+      "mode": "open book",
+      "weight_pct_printed": 5,
+      "date": "2024-12-06",
+      "total_marks": 10,
+      "topic_share_pct": {
+        "Branch prediction / control hazards": 100.0
+      },
+      "questions": [
+        {
+          "id": "Q1",
+          "marks": 10,
+          "topic": "Branch prediction / control hazards",
+          "summary": "Correct predictions of two nested-loop branches with 2-bit predictors"
+        }
+      ]
+    },
+    {
+      "course": "CS F342",
+      "year": "2024-25",
+      "component": "Compre",
+      "mode": "closed book",
+      "weight_pct_printed": 40,
+      "date": "2025-01-07",
+      "total_marks": 80,
+      "topic_share_pct": {
+        "Cache mapping & simulation": 25.0,
+        "Performance & Amdahl's law": 15.0,
+        "Fixed-point arithmetic (Booth)": 12.5,
+        "Pipeline data hazards & forwarding": 12.5,
+        "Branch prediction / control hazards": 12.5,
+        "Floating point": 7.5,
+        "Single-cycle datapath & control": 7.5,
+        "Cache performance & optimisation": 7.5
+      },
+      "questions": [
+        {
+          "id": "A1",
+          "marks": 6,
+          "topic": "Performance & Amdahl's law",
+          "summary": "Amdahl speedup on dual and quad core"
+        },
+        {
+          "id": "A2",
+          "marks": 6,
+          "topic": "Floating point",
+          "summary": "IEEE 754 addition of two hex values"
+        },
+        {
+          "id": "A3",
+          "marks": 6,
+          "topic": "Performance & Amdahl's law",
+          "summary": "Execution time, CPI and MIPS from instruction mix"
+        },
+        {
+          "id": "A4",
+          "marks": 10,
+          "topic": "Fixed-point arithmetic (Booth)",
+          "summary": "Booth multiplication 25 x -24 in 6 bits"
+        },
+        {
+          "id": "B1",
+          "marks": 10,
+          "topic": "Pipeline data hazards & forwarding",
+          "summary": "Pipeline diagrams with stalls only, then with forwarding"
+        },
+        {
+          "id": "B2",
+          "marks": 6,
+          "topic": "Single-cycle datapath & control",
+          "summary": "Single-cycle datapath values for andi"
+        },
+        {
+          "id": "B3",
+          "marks": 10,
+          "topic": "Branch prediction / control hazards",
+          "summary": "2-bit predictor history tables and accuracy for two branches"
+        },
+        {
+          "id": "C1",
+          "marks": 6,
+          "topic": "Cache performance & optimisation",
+          "summary": "Local/global miss rates and AMAT for L1/L2"
+        },
+        {
+          "id": "C2",
+          "marks": 8,
+          "topic": "Cache mapping & simulation",
+          "summary": "Blocks, sets, tag/index/offset for 4-way cache; replacement policy"
+        },
+        {
+          "id": "C3",
+          "marks": 12,
+          "topic": "Cache mapping & simulation",
+          "summary": "Trace 4-way set associative cache, classify misses"
+        }
+      ]
+    },
+    {
+      "course": "CS F342",
+      "year": "2025-26",
+      "component": "Midsem",
+      "mode": "closed book",
+      "weight_pct_printed": 30,
+      "date": "2025-10 (paper prints 29-10-2024, likely a misprint)",
+      "total_marks": 60,
+      "topic_share_pct": {
+        "Performance & Amdahl's law": 35.0,
+        "MIPS ISA (programming, encoding, addressing)": 18.3,
+        "Fixed-point arithmetic (Booth)": 16.7,
+        "Pipeline data hazards & forwarding": 16.7,
+        "Single-cycle datapath & control": 13.3
+      },
+      "questions": [
+        {
+          "id": "Q1",
+          "marks": 6,
+          "topic": "Performance & Amdahl's law",
+          "summary": "Target clock rate given cycle increase"
+        },
+        {
+          "id": "Q2",
+          "marks": 10,
+          "topic": "Performance & Amdahl's law",
+          "summary": "Execution time, CPI and relative speed of two processors"
+        },
+        {
+          "id": "Q3",
+          "marks": 10,
+          "topic": "Fixed-point arithmetic (Booth)",
+          "summary": "Booth multiplication -7 x 3 with register trace"
+        },
+        {
+          "id": "Q4",
+          "marks": 5,
+          "topic": "Performance & Amdahl's law",
+          "summary": "Amdahl's law speedup with 2 processors"
+        },
+        {
+          "id": "Q5",
+          "marks": 6,
+          "topic": "MIPS ISA (programming, encoding, addressing)",
+          "summary": "Translate if/else with two procedures to MIPS without pseudo-instructions"
+        },
+        {
+          "id": "Q6",
+          "marks": 5,
+          "topic": "MIPS ISA (programming, encoding, addressing)",
+          "summary": "Machine code in hex for multu and divu"
+        },
+        {
+          "id": "Q7",
+          "marks": 10,
+          "topic": "Pipeline data hazards & forwarding",
+          "summary": "Identify data hazards; reorder and stall without forwarding"
+        },
+        {
+          "id": "Q8",
+          "marks": 8,
+          "topic": "Single-cycle datapath & control",
+          "summary": "Control signals and datapath drawing for LUI"
+        }
+      ]
+    },
+    {
+      "course": "CS F342",
+      "year": "2025-26",
+      "component": "Compre",
+      "mode": "closed book",
+      "weight_pct_printed": 40,
+      "date": "2025-12-24",
+      "total_marks": 80,
+      "topic_share_pct": {
+        "Cache performance & optimisation": 27.5,
+        "Branch prediction / control hazards": 25.0,
+        "Pipelining design & timing": 17.5,
+        "Cache mapping & simulation": 12.5,
+        "Single-cycle datapath & control": 10.0,
+        "Performance & Amdahl's law": 5.0,
+        "Floating point": 2.5
+      },
+      "questions": [
+        {
+          "id": "Q1",
+          "marks": 4,
+          "topic": "Performance & Amdahl's law",
+          "summary": "CPU time for three processors"
+        },
+        {
+          "id": "Q2",
+          "marks": 2,
+          "topic": "Floating point",
+          "summary": "Binary floating point addition with 5-bit precision"
+        },
+        {
+          "id": "Q3",
+          "marks": 8,
+          "topic": "Cache performance & optimisation",
+          "summary": "AMAT, stall cycles and CPI for three cache configurations"
+        },
+        {
+          "id": "Q4",
+          "marks": 4,
+          "topic": "Cache performance & optimisation",
+          "summary": "Miss penalty and AMAT with block transfer"
+        },
+        {
+          "id": "Q5",
+          "marks": 10,
+          "topic": "Cache performance & optimisation",
+          "summary": "Does higher associativity improve AMAT? table analysis"
+        },
+        {
+          "id": "Q6",
+          "marks": 10,
+          "topic": "Cache mapping & simulation",
+          "summary": "Trace 2-way set associative cache, hits/misses by type"
+        },
+        {
+          "id": "Q7",
+          "marks": 4,
+          "topic": "Branch prediction / control hazards",
+          "summary": "Total time for 4-stage pipeline with taken branch"
+        },
+        {
+          "id": "Q8",
+          "marks": 16,
+          "topic": "Branch prediction / control hazards",
+          "summary": "2-bit predictors for nested loops, accuracy table"
+        },
+        {
+          "id": "Q9",
+          "marks": 14,
+          "topic": "Pipelining design & timing",
+          "summary": "Single-cycle vs pipelined latency, clock period, speedup, stage splitting"
+        },
+        {
+          "id": "Q10",
+          "marks": 8,
+          "topic": "Single-cycle datapath & control",
+          "summary": "Control signal table for add, beq, j, lw"
+        }
+      ]
+    },
+    {
+      "course": "CS F372",
+      "year": "2024-25",
+      "component": "Quiz 1",
+      "mode": "open book",
+      "weight_pct_printed": 15,
+      "date": "2024-09-27",
+      "total_marks": 15,
+      "topic_share_pct": {
+        "CPU scheduling": 46.7,
+        "OS basics & structure": 33.3,
+        "Processes & system calls": 13.3,
+        "Memory management & paging": 6.7
+      },
+      "questions": [
+        {
+          "id": "Q1",
+          "marks": 1,
+          "topic": "OS basics & structure",
+          "summary": "Identify uniprogramming OS"
+        },
+        {
+          "id": "Q2",
+          "marks": 1,
+          "topic": "CPU scheduling",
+          "summary": "Optimal scheduling algorithm"
+        },
+        {
+          "id": "Q3",
+          "marks": 1,
+          "topic": "CPU scheduling",
+          "summary": "Algorithm free of convoy effect"
+        },
+        {
+          "id": "Q4",
+          "marks": 1,
+          "topic": "CPU scheduling",
+          "summary": "Best strategy for time sharing"
+        },
+        {
+          "id": "Q5",
+          "marks": 1,
+          "topic": "OS basics & structure",
+          "summary": "Storage hierarchy order"
+        },
+        {
+          "id": "Q6",
+          "marks": 1,
+          "topic": "CPU scheduling",
+          "summary": "Starvation under preemptive SJF"
+        },
+        {
+          "id": "Q7",
+          "marks": 1,
+          "topic": "OS basics & structure",
+          "summary": "Polling before interrupts"
+        },
+        {
+          "id": "Q8",
+          "marks": 1,
+          "topic": "Processes & system calls",
+          "summary": "Dispatcher"
+        },
+        {
+          "id": "Q9",
+          "marks": 1,
+          "topic": "CPU scheduling",
+          "summary": "Max wait in RR with 5 processes"
+        },
+        {
+          "id": "Q10",
+          "marks": 1,
+          "topic": "Memory management & paging",
+          "summary": "Base and limit registers"
+        },
+        {
+          "id": "Q11",
+          "marks": 1,
+          "topic": "OS basics & structure",
+          "summary": "Kernel"
+        },
+        {
+          "id": "Q12",
+          "marks": 1,
+          "topic": "OS basics & structure",
+          "summary": "Device driver"
+        },
+        {
+          "id": "Q13",
+          "marks": 1,
+          "topic": "Processes & system calls",
+          "summary": "PCB holds priority"
+        },
+        {
+          "id": "Q14",
+          "marks": 2,
+          "topic": "CPU scheduling",
+          "summary": "SRTF Gantt chart and turnaround"
+        }
+      ]
+    },
+    {
+      "course": "CS F372",
+      "year": "2024-25",
+      "component": "Midsem",
+      "mode": "closed book",
+      "weight_pct_printed": 30,
+      "date": "2024-10-25",
+      "total_marks": 60,
+      "topic_share_pct": {
+        "CPU scheduling": 50.0,
+        "Synchronisation": 23.3,
+        "Processes & system calls": 18.3,
+        "OS basics & structure": 8.3
+      },
+      "questions": [
+        {
+          "id": "A1",
+          "marks": 1,
+          "topic": "OS basics & structure",
+          "summary": "Definition of OS"
+        },
+        {
+          "id": "A2",
+          "marks": 1,
+          "topic": "OS basics & structure",
+          "summary": "Bootstrap program"
+        },
+        {
+          "id": "A3",
+          "marks": 1,
+          "topic": "OS basics & structure",
+          "summary": "Interrupt return address stored on system stack"
+        },
+        {
+          "id": "A4",
+          "marks": 1,
+          "topic": "OS basics & structure",
+          "summary": "Device driver is software"
+        },
+        {
+          "id": "A5",
+          "marks": 2,
+          "topic": "Processes & system calls",
+          "summary": "Process vs program"
+        },
+        {
+          "id": "A6",
+          "marks": 2,
+          "topic": "Processes & system calls",
+          "summary": "Dispatcher functions"
+        },
+        {
+          "id": "A7",
+          "marks": 12,
+          "topic": "CPU scheduling",
+          "summary": "Multilevel feedback queue Gantt chart and waiting times"
+        },
+        {
+          "id": "B1",
+          "marks": 1,
+          "topic": "Processes & system calls",
+          "summary": "Transitions from running state"
+        },
+        {
+          "id": "B2",
+          "marks": 1,
+          "topic": "OS basics & structure",
+          "summary": "Program counter"
+        },
+        {
+          "id": "B3",
+          "marks": 1,
+          "topic": "CPU scheduling",
+          "summary": "Aging"
+        },
+        {
+          "id": "B4",
+          "marks": 1,
+          "topic": "CPU scheduling",
+          "summary": "RR with large quantum equals FCFS"
+        },
+        {
+          "id": "B5",
+          "marks": 6,
+          "topic": "CPU scheduling",
+          "summary": "SRTF Gantt chart and response time"
+        },
+        {
+          "id": "B6",
+          "marks": 10,
+          "topic": "CPU scheduling",
+          "summary": "Round robin Gantt chart, waiting and turnaround"
+        },
+        {
+          "id": "C1",
+          "marks": 1,
+          "topic": "Processes & system calls",
+          "summary": "wait system call"
+        },
+        {
+          "id": "C2",
+          "marks": 1,
+          "topic": "Processes & system calls",
+          "summary": "Child has one parent"
+        },
+        {
+          "id": "C3",
+          "marks": 1,
+          "topic": "Processes & system calls",
+          "summary": "Zombie process"
+        },
+        {
+          "id": "C4",
+          "marks": 1,
+          "topic": "Processes & system calls",
+          "summary": "getppid"
+        },
+        {
+          "id": "C5",
+          "marks": 2,
+          "topic": "Processes & system calls",
+          "summary": "Child processes from three forks"
+        },
+        {
+          "id": "C6",
+          "marks": 3,
+          "topic": "Synchronisation",
+          "summary": "Critical section requirements"
+        },
+        {
+          "id": "C7",
+          "marks": 3,
+          "topic": "Synchronisation",
+          "summary": "Entry/exit/remainder sections"
+        },
+        {
+          "id": "C8",
+          "marks": 4,
+          "topic": "Synchronisation",
+          "summary": "Race condition range of shared variable"
+        },
+        {
+          "id": "C9",
+          "marks": 4,
+          "topic": "Synchronisation",
+          "summary": "Distinct values of shared variable"
+        }
+      ]
+    },
+    {
+      "course": "CS F372",
+      "year": "2024-25",
+      "component": "Quiz 2",
+      "mode": "open book",
+      "weight_pct_printed": 15,
+      "date": "2024-11-22",
+      "total_marks": 15,
+      "topic_share_pct": {
+        "Deadlocks": 73.3,
+        "Synchronisation": 26.7
+      },
+      "questions": [
+        {
+          "id": "Q1",
+          "marks": 1,
+          "topic": "Deadlocks",
+          "summary": "Minimum resources to avoid deadlock"
+        },
+        {
+          "id": "Q2",
+          "marks": 1,
+          "topic": "Synchronisation",
+          "summary": "Meaning of negative semaphore value"
+        },
+        {
+          "id": "Q3",
+          "marks": 1,
+          "topic": "Synchronisation",
+          "summary": "Semaphore initial values"
+        },
+        {
+          "id": "Q4",
+          "marks": 2,
+          "topic": "Synchronisation",
+          "summary": "Possible values with binary semaphore (marks inferred)"
+        },
+        {
+          "id": "Q5",
+          "marks": 2,
+          "topic": "Deadlocks",
+          "summary": "Can a cyclic acquisition deadlock?"
+        },
+        {
+          "id": "Q6",
+          "marks": 2,
+          "topic": "Deadlocks",
+          "summary": "Deadlock involving the CPU in time sharing"
+        },
+        {
+          "id": "Q7",
+          "marks": 6,
+          "topic": "Deadlocks",
+          "summary": "Banker's algorithm safety and safe sequences"
+        }
+      ]
+    },
+    {
+      "course": "CS F372",
+      "year": "2024-25",
+      "component": "Compre",
+      "mode": "closed book",
+      "weight_pct_printed": 40,
+      "date": "2025-01-09",
+      "total_marks": 80,
+      "topic_share_pct": {
+        "Virtual memory & page replacement": 18.8,
+        "Deadlocks": 17.5,
+        "CPU scheduling": 16.2,
+        "Memory management & paging": 15.0,
+        "OS basics & structure": 11.2,
+        "Synchronisation": 10.0,
+        "Disk scheduling & storage": 7.5,
+        "Processes & system calls": 3.8
+      },
+      "questions": [
+        {
+          "id": "A1",
+          "marks": 1,
+          "topic": "OS basics & structure",
+          "summary": "Objective of multiprogramming"
+        },
+        {
+          "id": "A2",
+          "marks": 1,
+          "topic": "Memory management & paging",
+          "summary": "Page table for address translation"
+        },
+        {
+          "id": "A3",
+          "marks": 1,
+          "topic": "OS basics & structure",
+          "summary": "Where bootstrap is kept"
+        },
+        {
+          "id": "A4",
+          "marks": 1,
+          "topic": "OS basics & structure",
+          "summary": "Interrupt service routine"
+        },
+        {
+          "id": "A5",
+          "marks": 1,
+          "topic": "Processes & system calls",
+          "summary": "exec system call"
+        },
+        {
+          "id": "A6",
+          "marks": 1,
+          "topic": "Processes & system calls",
+          "summary": "wait for exit status"
+        },
+        {
+          "id": "A7",
+          "marks": 1,
+          "topic": "Virtual memory & page replacement",
+          "summary": "Dirty bit"
+        },
+        {
+          "id": "A8",
+          "marks": 1,
+          "topic": "OS basics & structure",
+          "summary": "First batch OS"
+        },
+        {
+          "id": "A9",
+          "marks": 1,
+          "topic": "OS basics & structure",
+          "summary": "Mobile OS example"
+        },
+        {
+          "id": "A10",
+          "marks": 1,
+          "topic": "Memory management & paging",
+          "summary": "Page table entries for 64-bit VA"
+        },
+        {
+          "id": "A11",
+          "marks": 2,
+          "topic": "Virtual memory & page replacement",
+          "summary": "FIFO faults on forward then reverse sequence"
+        },
+        {
+          "id": "A12",
+          "marks": 2,
+          "topic": "Deadlocks",
+          "summary": "Largest K guaranteeing no deadlock"
+        },
+        {
+          "id": "A13",
+          "marks": 8,
+          "topic": "CPU scheduling",
+          "summary": "SRTF-style scheduling with I/O bursts; CPU idle percentage"
+        },
+        {
+          "id": "A14",
+          "marks": 6,
+          "topic": "Virtual memory & page replacement",
+          "summary": "LRU and FIFO page fault ratios"
+        },
+        {
+          "id": "A15",
+          "marks": 6,
+          "topic": "Disk scheduling & storage",
+          "summary": "SSTF and FCFS head movements"
+        },
+        {
+          "id": "A16",
+          "marks": 6,
+          "topic": "Deadlocks",
+          "summary": "Banker's algorithm safe sequences"
+        },
+        {
+          "id": "B1",
+          "marks": 1,
+          "topic": "Virtual memory & page replacement",
+          "summary": "Belady's anomaly"
+        },
+        {
+          "id": "B2",
+          "marks": 1,
+          "topic": "Virtual memory & page replacement",
+          "summary": "Why optimal replacement is impractical"
+        },
+        {
+          "id": "B3",
+          "marks": 1,
+          "topic": "OS basics & structure",
+          "summary": "Device controller interrupt"
+        },
+        {
+          "id": "B4",
+          "marks": 1,
+          "topic": "OS basics & structure",
+          "summary": "Boot mode"
+        },
+        {
+          "id": "B5",
+          "marks": 1,
+          "topic": "CPU scheduling",
+          "summary": "Deadlines in real-time OS"
+        },
+        {
+          "id": "B6",
+          "marks": 1,
+          "topic": "OS basics & structure",
+          "summary": "User to kernel mode switch"
+        },
+        {
+          "id": "B7",
+          "marks": 1,
+          "topic": "Synchronisation",
+          "summary": "What semaphores solve"
+        },
+        {
+          "id": "B8",
+          "marks": 1,
+          "topic": "Processes & system calls",
+          "summary": "Orphan reparenting to init"
+        },
+        {
+          "id": "B9",
+          "marks": 1,
+          "topic": "Memory management & paging",
+          "summary": "Disadvantage of small pages"
+        },
+        {
+          "id": "B10",
+          "marks": 1,
+          "topic": "Synchronisation",
+          "summary": "Counting semaphore arithmetic"
+        },
+        {
+          "id": "B11",
+          "marks": 1,
+          "topic": "OS basics & structure",
+          "summary": "Passing system call parameters"
+        },
+        {
+          "id": "B12",
+          "marks": 1,
+          "topic": "Memory management & paging",
+          "summary": "Buddy allocator for 80KB"
+        },
+        {
+          "id": "B13",
+          "marks": 2,
+          "topic": "CPU scheduling",
+          "summary": "SRTF response and turnaround"
+        },
+        {
+          "id": "B14",
+          "marks": 2,
+          "topic": "CPU scheduling",
+          "summary": "RR quantum with context switch constraint"
+        },
+        {
+          "id": "B15",
+          "marks": 6,
+          "topic": "Deadlocks",
+          "summary": "Deadlock detection and recovery"
+        },
+        {
+          "id": "B16",
+          "marks": 6,
+          "topic": "Synchronisation",
+          "summary": "Does a two-process protocol satisfy CS requirements?"
+        },
+        {
+          "id": "B17a",
+          "marks": 4,
+          "topic": "Virtual memory & page replacement",
+          "summary": "Effective access time with dirty pages"
+        },
+        {
+          "id": "B17b",
+          "marks": 2,
+          "topic": "Memory management & paging",
+          "summary": "TLB hit rate for target EAT"
+        },
+        {
+          "id": "B18",
+          "marks": 6,
+          "topic": "Memory management & paging",
+          "summary": "Paging address sizes and page table size"
+        }
+      ]
+    },
+    {
+      "course": "CS F372",
+      "year": "2025-26",
+      "component": "Midsem (Parts B and C only)",
+      "mode": "closed book",
+      "weight_pct_printed": 23,
+      "date": "2025-10-30",
+      "total_marks": 46,
+      "topic_share_pct": {
+        "CPU scheduling": 52.2,
+        "Synchronisation": 32.6,
+        "Processes & system calls": 15.2
+      },
+      "questions": [
+        {
+          "id": "B1",
+          "marks": 8,
+          "topic": "CPU scheduling",
+          "summary": "Non-preemptive priority scheduling, average response time"
+        },
+        {
+          "id": "B2",
+          "marks": 8,
+          "topic": "CPU scheduling",
+          "summary": "Round robin q=2, waiting and turnaround"
+        },
+        {
+          "id": "B3",
+          "marks": 8,
+          "topic": "CPU scheduling",
+          "summary": "Multilevel queue with RR and FCFS, completion times"
+        },
+        {
+          "id": "B4",
+          "marks": 7,
+          "topic": "Processes & system calls",
+          "summary": "Five-state process transition diagram"
+        },
+        {
+          "id": "C1",
+          "marks": 2,
+          "topic": "Synchronisation",
+          "summary": "Counting semaphore value after waits and signals"
+        },
+        {
+          "id": "C2",
+          "marks": 6,
+          "topic": "Synchronisation",
+          "summary": "Does a custom atomic primitive solve the CS problem?"
+        },
+        {
+          "id": "C3",
+          "marks": 7,
+          "topic": "Synchronisation",
+          "summary": "Possible values of shared variable without synchronisation"
+        }
+      ],
+      "notes": "Part A is not in the provided scan; printed weightage 23% covers Parts B and C only."
+    },
+    {
+      "course": "CS F372",
+      "year": "2025-26",
+      "component": "Compre",
+      "mode": "closed book",
+      "weight_pct_printed": 40,
+      "date": "2025-12-29",
+      "total_marks": 80,
+      "topic_share_pct": {
+        "Deadlocks": 25.0,
+        "Synchronisation": 20.0,
+        "Memory management & paging": 17.5,
+        "Disk scheduling & storage": 12.5,
+        "Virtual memory & page replacement": 7.5,
+        "CPU scheduling": 6.2,
+        "Processes & system calls": 6.2,
+        "OS basics & structure": 5.0
+      },
+      "questions": [
+        {
+          "id": "A1",
+          "marks": 5,
+          "topic": "Disk scheduling & storage",
+          "summary": "Disk capacity and access time"
+        },
+        {
+          "id": "A2",
+          "marks": 5,
+          "topic": "Disk scheduling & storage",
+          "summary": "SCAN disk scheduling head movements"
+        },
+        {
+          "id": "A3",
+          "marks": 6,
+          "topic": "Virtual memory & page replacement",
+          "summary": "FIFO and optimal page replacement"
+        },
+        {
+          "id": "A4",
+          "marks": 4,
+          "topic": "Memory management & paging",
+          "summary": "Effective access time with TLB"
+        },
+        {
+          "id": "A5",
+          "marks": 10,
+          "topic": "Memory management & paging",
+          "summary": "Paging: page/frame tables, physical addresses, internal fragmentation"
+        },
+        {
+          "id": "A6",
+          "marks": 5,
+          "topic": "CPU scheduling",
+          "summary": "SRTF Gantt chart, completion and turnaround"
+        },
+        {
+          "id": "A7",
+          "marks": 5,
+          "topic": "Processes & system calls",
+          "summary": "exec, fork return values, zombie, fork program output"
+        },
+        {
+          "id": "B1",
+          "marks": 10,
+          "topic": "Synchronisation",
+          "summary": "Complete readers-writers solution and check ME, progress, bounded waiting"
+        },
+        {
+          "id": "B2",
+          "marks": 6,
+          "topic": "Synchronisation",
+          "summary": "Mutex locks vs semaphores with examples"
+        },
+        {
+          "id": "B3",
+          "marks": 4,
+          "topic": "OS basics & structure",
+          "summary": "Multiprogramming vs multiprocessing"
+        },
+        {
+          "id": "C1-C6",
+          "marks": 10,
+          "topic": "Deadlocks",
+          "summary": "Deadlock MCQs: RAG cycles, prevention, recovery, safe/unsafe states"
+        },
+        {
+          "id": "C7",
+          "marks": 10,
+          "topic": "Deadlocks",
+          "summary": "Resource allocation state analysis"
+        }
+      ],
+      "notes": "Paper header mislabels this as 'Mid Sem'; weightage, marks and duration show it is the compre. Scan is OCR-poor, so some question marks are approximate."
+    },
+    {
+      "course": "CS F351",
+      "year": "2023-24",
+      "component": "Compre (paper 1 of 2)",
+      "mode": "not stated",
+      "weight_pct_printed": 20,
+      "date": "2024-01-02",
+      "total_marks": 40,
+      "topic_share_pct": {
+        "Finite automata (DFA/NFA, conversion, minimisation)": 27.5,
+        "Pushdown automata": 20.0,
+        "Turing machines": 20.0,
+        "Regular expressions": 12.5,
+        "Regular language closure & regularity": 10.0,
+        "CFL closure & classification": 10.0
+      },
+      "questions": [
+        {
+          "id": "1a",
+          "marks": 2,
+          "topic": "Finite automata (DFA/NFA, conversion, minimisation)",
+          "summary": "Equivalence classes of ~A vs ~M"
+        },
+        {
+          "id": "1b",
+          "marks": 2,
+          "topic": "Regular language closure & regularity",
+          "summary": "Superset of nonregular language"
+        },
+        {
+          "id": "1c",
+          "marks": 2,
+          "topic": "Regular language closure & regularity",
+          "summary": "Is a given language regular?"
+        },
+        {
+          "id": "1d",
+          "marks": 1,
+          "topic": "Regular expressions",
+          "summary": "RE identity check"
+        },
+        {
+          "id": "1e",
+          "marks": 1,
+          "topic": "Finite automata (DFA/NFA, conversion, minimisation)",
+          "summary": "Infinite regular language implies cycles"
+        },
+        {
+          "id": "2",
+          "marks": 4,
+          "topic": "Regular expressions",
+          "summary": "Convert DFA to RE"
+        },
+        {
+          "id": "2b",
+          "marks": 4,
+          "topic": "CFL closure & classification",
+          "summary": "True/false on CFL closure and ambiguity"
+        },
+        {
+          "id": "3",
+          "marks": 8,
+          "topic": "Finite automata (DFA/NFA, conversion, minimisation)",
+          "summary": "Minimum DFA states for four languages"
+        },
+        {
+          "id": "4",
+          "marks": 8,
+          "topic": "Pushdown automata",
+          "summary": "Interpret PDA transitions; language of a PDA"
+        },
+        {
+          "id": "5",
+          "marks": 8,
+          "topic": "Turing machines",
+          "summary": "Minimum states/steps for small TM tasks"
+        }
+      ]
+    },
+    {
+      "course": "CS F351",
+      "year": "2023-24",
+      "component": "Compre (paper 2 of 2)",
+      "mode": "not stated",
+      "weight_pct_printed": 20,
+      "date": "2024-01-02",
+      "total_marks": 40,
+      "topic_share_pct": {
+        "Regular expressions": 20.0,
+        "Context-free grammars": 20.0,
+        "Finite automata (DFA/NFA, conversion, minimisation)": 20.0,
+        "Pushdown automata": 20.0,
+        "Turing machines": 20.0
+      },
+      "questions": [
+        {
+          "id": "1",
+          "marks": 8,
+          "topic": "Regular expressions",
+          "summary": "Describe languages of four REs"
+        },
+        {
+          "id": "2",
+          "marks": 8,
+          "topic": "Context-free grammars",
+          "summary": "Language generated by four grammars"
+        },
+        {
+          "id": "3",
+          "marks": 8,
+          "topic": "Finite automata (DFA/NFA, conversion, minimisation)",
+          "summary": "3-state NFA then DFA for (ab+aba)*"
+        },
+        {
+          "id": "4",
+          "marks": 8,
+          "topic": "Pushdown automata",
+          "summary": "Describe a PDA's approach and language"
+        },
+        {
+          "id": "5",
+          "marks": 8,
+          "topic": "Turing machines",
+          "summary": "Formal TM tuple, trace, language"
+        }
+      ]
+    },
+    {
+      "course": "CS F351",
+      "year": "2025-26",
+      "component": "Midsem",
+      "mode": "closed book",
+      "weight_pct_printed": 30,
+      "date": "2025-10-27",
+      "total_marks": 60,
+      "topic_share_pct": {
+        "Finite automata (DFA/NFA, conversion, minimisation)": 66.7,
+        "Regular expressions": 20.0,
+        "Languages & strings basics": 10.0,
+        "Regular language closure & regularity": 3.3
+      },
+      "questions": [
+        {
+          "id": "S1-1",
+          "marks": 1,
+          "topic": "Languages & strings basics",
+          "summary": "Count languages over keyword patterns",
+          "official_clo": "CLO1",
+          "official_bloom_level": "L4"
+        },
+        {
+          "id": "S1-2",
+          "marks": 1,
+          "topic": "Languages & strings basics",
+          "summary": "Count strings with at least one 1",
+          "official_clo": "CLO1",
+          "official_bloom_level": "L3"
+        },
+        {
+          "id": "S1-3",
+          "marks": 1,
+          "topic": "Languages & strings basics",
+          "summary": "Extra strings in L^3 vs L^2",
+          "official_clo": "CLO1",
+          "official_bloom_level": "L4"
+        },
+        {
+          "id": "S1-4",
+          "marks": 1,
+          "topic": "Languages & strings basics",
+          "summary": "Count codes starting and ending with 1",
+          "official_clo": "CLO1",
+          "official_bloom_level": "L3"
+        },
+        {
+          "id": "S1-5",
+          "marks": 1,
+          "topic": "Languages & strings basics",
+          "summary": "Count subsets of length-3 strings",
+          "official_clo": "CLO1",
+          "official_bloom_level": "L4"
+        },
+        {
+          "id": "S1-6",
+          "marks": 1,
+          "topic": "Languages & strings basics",
+          "summary": "Member/non-member of {yy}",
+          "official_clo": "CLO1",
+          "official_bloom_level": "L2"
+        },
+        {
+          "id": "S2",
+          "marks": 14,
+          "topic": "Finite automata (DFA/NFA, conversion, minimisation)",
+          "summary": "Seven 2-mark yes/no-with-justification items on DFA/NFA/RE/regularity",
+          "official_clo": "CLO2",
+          "official_bloom_level": "L5"
+        },
+        {
+          "id": "B7",
+          "marks": 6,
+          "topic": "Finite automata (DFA/NFA, conversion, minimisation)",
+          "summary": "NFA for Java-style numeric literals",
+          "official_clo": "CLO2",
+          "official_bloom_level": "L6"
+        },
+        {
+          "id": "B8",
+          "marks": 6,
+          "topic": "Regular expressions",
+          "summary": "RE, NFA and DFA for signed integers",
+          "official_clo": "CLO2",
+          "official_bloom_level": "L6"
+        },
+        {
+          "id": "B9a",
+          "marks": 2,
+          "topic": "Regular language closure & regularity",
+          "summary": "Closure under reversal proof",
+          "official_clo": "CLO2",
+          "official_bloom_level": "L5"
+        },
+        {
+          "id": "B9b",
+          "marks": 4,
+          "topic": "Finite automata (DFA/NFA, conversion, minimisation)",
+          "summary": "4-state DFA for second-to-last symbol",
+          "official_clo": "CLO2",
+          "official_bloom_level": "L6"
+        },
+        {
+          "id": "B10a",
+          "marks": 3,
+          "topic": "Regular expressions",
+          "summary": "RE for no two identical consecutive bits",
+          "official_clo": "CLO2",
+          "official_bloom_level": "L6"
+        },
+        {
+          "id": "B10b",
+          "marks": 3,
+          "topic": "Regular expressions",
+          "summary": "RE from a 3-state DFA",
+          "official_clo": "CLO2",
+          "official_bloom_level": "L6"
+        },
+        {
+          "id": "C11",
+          "marks": 8,
+          "topic": "Finite automata (DFA/NFA, conversion, minimisation)",
+          "summary": "NFA then minimal DFA for base-3 numbers divisible by 4",
+          "official_clo": "CLO2",
+          "official_bloom_level": "L6"
+        },
+        {
+          "id": "C12",
+          "marks": 8,
+          "topic": "Finite automata (DFA/NFA, conversion, minimisation)",
+          "summary": "RE then NFA then DFA for n01 = n10",
+          "official_clo": "CLO2",
+          "official_bloom_level": "L6"
+        }
+      ],
+      "notes": "Source is the official marking scheme with CLO and Bloom (RBT) level per question. Use official_clo as ground truth to evaluate the AI question tagger."
+    },
+    {
+      "course": "CS F351",
+      "year": "2025-26",
+      "component": "Compre",
+      "mode": "closed book",
+      "weight_pct_printed": 40,
+      "date": "2025-12-22",
+      "total_marks": 80,
+      "topic_share_pct": {
+        "Turing machines": 20.0,
+        "Finite automata (DFA/NFA, conversion, minimisation)": 18.8,
+        "Pushdown automata": 13.8,
+        "Decidability & recursive languages": 13.8,
+        "CFL closure & classification": 12.5,
+        "Regular language closure & regularity": 11.2,
+        "Context-free grammars": 8.8,
+        "Regular expressions": 1.2
+      },
+      "questions": [
+        {
+          "id": "1",
+          "marks": 1,
+          "topic": "CFL closure & classification",
+          "summary": "Intersection of non-CFLs"
+        },
+        {
+          "id": "2",
+          "marks": 1,
+          "topic": "Regular language closure & regularity",
+          "summary": "Which constructions must be regular"
+        },
+        {
+          "id": "3",
+          "marks": 1,
+          "topic": "CFL closure & classification",
+          "summary": "Classify 0^3n 1^2n 0^n"
+        },
+        {
+          "id": "4",
+          "marks": 1,
+          "topic": "CFL closure & classification",
+          "summary": "Removing infinitely many strings from a CFL"
+        },
+        {
+          "id": "5",
+          "marks": 1,
+          "topic": "CFL closure & classification",
+          "summary": "Closure of complement/concatenation with CFLs"
+        },
+        {
+          "id": "6",
+          "marks": 1,
+          "topic": "Context-free grammars",
+          "summary": "Grammar for b^i a^i"
+        },
+        {
+          "id": "7",
+          "marks": 1,
+          "topic": "Context-free grammars",
+          "summary": "Grammar for even palindromes"
+        },
+        {
+          "id": "8",
+          "marks": 1,
+          "topic": "Pushdown automata",
+          "summary": "Language of a given PDA"
+        },
+        {
+          "id": "9",
+          "marks": 1,
+          "topic": "Regular expressions",
+          "summary": "Which REs generate same-start-end strings"
+        },
+        {
+          "id": "10",
+          "marks": 1,
+          "topic": "Turing machines",
+          "summary": "Language of a given TM"
+        },
+        {
+          "id": "11a-b",
+          "marks": 2,
+          "topic": "Regular language closure & regularity",
+          "summary": "Regular or not (two items)"
+        },
+        {
+          "id": "11c-e",
+          "marks": 3,
+          "topic": "CFL closure & classification",
+          "summary": "Context-free or not (three items)"
+        },
+        {
+          "id": "11f-j",
+          "marks": 5,
+          "topic": "Decidability & recursive languages",
+          "summary": "Recursive / RE or not (five items)"
+        },
+        {
+          "id": "12",
+          "marks": 3,
+          "topic": "Decidability & recursive languages",
+          "summary": "Union of recursive languages is recursive"
+        },
+        {
+          "id": "13",
+          "marks": 3,
+          "topic": "Decidability & recursive languages",
+          "summary": "L and complement RE implies recursive"
+        },
+        {
+          "id": "14",
+          "marks": 3,
+          "topic": "Regular language closure & regularity",
+          "summary": "Reversal of regular language is regular"
+        },
+        {
+          "id": "15",
+          "marks": 3,
+          "topic": "CFL closure & classification",
+          "summary": "CFLs not closed under intersection"
+        },
+        {
+          "id": "16",
+          "marks": 3,
+          "topic": "Regular language closure & regularity",
+          "summary": "Closure under infinite union, intersection, concatenation (mixed)"
+        },
+        {
+          "id": "17",
+          "marks": 5,
+          "topic": "Finite automata (DFA/NFA, conversion, minimisation)",
+          "summary": "Minimal DFA: divisible by 2 but not 4"
+        },
+        {
+          "id": "18",
+          "marks": 5,
+          "topic": "Context-free grammars",
+          "summary": "CFG (4 rules) and PDA for a language"
+        },
+        {
+          "id": "19",
+          "marks": 5,
+          "topic": "Turing machines",
+          "summary": "TM for unary integer division"
+        },
+        {
+          "id": "20",
+          "marks": 10,
+          "topic": "Finite automata (DFA/NFA, conversion, minimisation)",
+          "summary": "4-state NFA, subset construction, minimisation for 11 or 101"
+        },
+        {
+          "id": "21",
+          "marks": 10,
+          "topic": "Pushdown automata",
+          "summary": "Regularity argument, 4-state PDA and CFG with parse tree"
+        },
+        {
+          "id": "22",
+          "marks": 10,
+          "topic": "Turing machines",
+          "summary": "TM comparing two unary numbers, 7-tuple, instantaneous descriptions"
+        }
+      ]
+    }
+  ]
+}
