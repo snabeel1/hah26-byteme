@@ -1,0 +1,391 @@
+import { useEffect, useRef, useState } from 'react'
+import {
+  ArrowLeft, CheckCircle2, Clock, FileWarning, GraduationCap, Mail,
+  PhoneCall, PhoneOutgoing, Sparkles, Target,
+} from 'lucide-react'
+import {
+  api, type CheckinResult, type GradeForecast, type MarksAtStake,
+  type StudentView, type WhatIfResult,
+} from './api'
+import { RangeBar, Section, Sparkline, TierChip, TIER_COLOR } from './ui'
+
+const REASON_LABEL: Record<string, string> = {
+  overload: 'Overload', topic_gap: 'Topic gap', health: 'Health', personal: 'Personal', other: 'Other',
+}
+
+function tierOf(risk: number): 'high' | 'watch' | 'ok' {
+  return risk >= 0.7 ? 'high' : risk >= 0.3 ? 'watch' : 'ok'
+}
+
+export function StudentDetail({ id, course, demoMode, onBack }:
+  { id: string; course: string; demoMode: boolean; onBack: () => void }) {
+  const [sv, setSv] = useState<StudentView | null>(null)
+  const [marks, setMarks] = useState<MarksAtStake | null>(null)
+  const [forecast, setForecast] = useState<GradeForecast | null>(null)
+
+  useEffect(() => {
+    api.student(id).then(setSv)
+    api.marks(id, course).then(setMarks).catch(() => setMarks(null))
+    api.forecast(id, course).then(setForecast)
+  }, [id, course])
+
+  if (!sv) return <div className="p-8" style={{ color: 'var(--text-muted)' }}>Loading…</div>
+  const c = sv.courses[course]
+  const tier = tierOf(c.risk)
+
+  return (
+    <div className="max-w-6xl mx-auto px-6 pb-16">
+      <button onClick={onBack} className="flex items-center gap-2 mt-5 mb-3 cursor-pointer text-sm"
+        style={{ color: 'var(--text-secondary)', background: 'none', border: 'none' }}>
+        <ArrowLeft size={16} /> Back to class
+      </button>
+
+      <div className="flex items-end justify-between flex-wrap gap-3">
+        <div>
+          <h1 className="m-0 text-2xl font-bold">{sv.name}</h1>
+          <div className="mt-1 flex items-center gap-3">
+            <TierChip tier={tier} />
+            <span style={{ color: 'var(--text-muted)' }}>{course} · risk {Math.round(c.risk * 100)}%</span>
+          </div>
+        </div>
+        <div className="flex gap-2">
+          {Object.entries(sv.courses).map(([code, cd]) => (
+            <span key={code} className="chip" style={{
+              background: 'var(--surface-2)',
+              color: TIER_COLOR[tierOf(cd.risk)],
+              outline: code === course ? '1px solid var(--border)' : 'none',
+            }}>
+              {code.replace(' F', ' ')} {Math.round(cd.risk * 100)}%
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4 mt-5">
+        <Section title="Why the model is concerned">
+          <ul className="m-0 pl-0 list-none flex flex-col gap-2">
+            {c.reasons.map(r => (
+              <li key={r} className="flex items-start gap-2" style={{ color: 'var(--text-secondary)' }}>
+                <FileWarning size={15} style={{ color: 'var(--status-warning)', marginTop: 2, flexShrink: 0 }} /> {r}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-4 flex items-center justify-between">
+            <div>
+              <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>Attendance by week</div>
+              <Sparkline values={c.attendance_weekly} />
+            </div>
+            <div className="text-right">
+              <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>Predicted midsem score</div>
+              <RangeBar range={c.score_range} />
+            </div>
+          </div>
+        </Section>
+
+        <WhatIf id={id} course={course} baseRisk={c.risk} baseRange={c.score_range} graded={c.graded[0]} />
+        <Checkin id={id} course={course} demoMode={demoMode} existing={sv.checkin} />
+        <Advocate id={id} course={course} />
+        {marks && <Marks marks={marks} />}
+        {forecast && <Forecast f={forecast} />}
+      </div>
+    </div>
+  )
+}
+
+/* ------------------------------------------------ what-if simulator */
+function WhatIf({ id, course, baseRisk, baseRange, graded }: {
+  id: string; course: string; baseRisk: number
+  baseRange: [number, number, number]
+  graded: { name: string; out_of: number; score: number }
+}) {
+  const [att, setAtt] = useState(80)
+  const [quiz, setQuiz] = useState(60)
+  const [onTime, setOnTime] = useState(true)
+  const [lms, setLms] = useState(1.0)
+  const [res, setRes] = useState<WhatIfResult | null>(null)
+  const timer = useRef<number>(0)
+
+  useEffect(() => {
+    window.clearTimeout(timer.current)
+    timer.current = window.setTimeout(() => {
+      api.whatif(id, {
+        course, future_attendance_pct: att, next_quiz_pct: quiz,
+        submissions_on_time: onTime, lms_activity: lms,
+      }).then(setRes)
+    }, 180)
+    return () => window.clearTimeout(timer.current)
+  }, [id, course, att, quiz, onTime, lms])
+
+  const after = res?.risk_after ?? baseRisk
+  const range = res?.range_after ?? baseRange
+  return (
+    <Section title="What-if simulator" right={<Sparkles size={15} style={{ color: 'var(--series-1)' }} />}>
+      <div className="flex flex-col gap-3">
+        <Slider label={`Attend ${att}% of the next two weeks`} value={att} min={0} max={100} onChange={setAtt} />
+        <Slider label={`Next quiz: ${Math.round(quiz)}%`} value={quiz} min={0} max={100} onChange={setQuiz} />
+        <Slider label={`LMS activity ×${lms.toFixed(1)}`} value={lms * 50} min={0} max={100}
+          onChange={v => setLms(Math.round(v / 5) / 10)} />
+        <label className="flex items-center gap-2 cursor-pointer" style={{ color: 'var(--text-secondary)' }}>
+          <input type="checkbox" checked={onTime} onChange={e => setOnTime(e.target.checked)} />
+          Submit the next two pieces of work on time
+        </label>
+      </div>
+      <div className="mt-4 flex items-center gap-4">
+        <div className="text-center">
+          <div className="text-xs" style={{ color: 'var(--text-muted)' }}>now</div>
+          <div className="text-2xl font-bold tabular-nums" style={{ color: TIER_COLOR[tierOf2(baseRisk)] }}>
+            {Math.round(baseRisk * 100)}%
+          </div>
+        </div>
+        <div className="flex-1 h-px" style={{ background: 'var(--surface-3)' }} />
+        <div className="text-center">
+          <div className="text-xs" style={{ color: 'var(--text-muted)' }}>with this plan</div>
+          <div className="text-3xl font-bold tabular-nums" style={{ color: TIER_COLOR[tierOf2(after)], transition: 'color .3s' }}>
+            {Math.round(after * 100)}%
+          </div>
+        </div>
+        <div className="text-right">
+          <div className="text-xs mb-1" style={{ color: 'var(--text-muted)' }}>predicted score</div>
+          <RangeBar range={range} w={170} />
+        </div>
+      </div>
+      <div className="mt-2 text-xs" style={{ color: 'var(--text-muted)' }}>
+        Re-scored live by the same model, against the whole class. {graded.name} so far: {graded.score}/{graded.out_of}.
+      </div>
+    </Section>
+  )
+}
+
+function tierOf2(r: number) { return r >= 0.7 ? 'high' as const : r >= 0.3 ? 'watch' as const : 'ok' as const }
+
+function Slider({ label, value, min, max, onChange }:
+  { label: string; value: number; min: number; max: number; onChange: (v: number) => void }) {
+  return (
+    <label className="block">
+      <div className="mb-1" style={{ color: 'var(--text-secondary)' }}>{label}</div>
+      <input type="range" min={min} max={max} value={value} onChange={e => onChange(Number(e.target.value))} />
+    </label>
+  )
+}
+
+/* ------------------------------------------------ AI check-in call */
+function Checkin({ id, course, demoMode, existing }:
+  { id: string; course: string; demoMode: boolean; existing: CheckinResult | null }) {
+  const [state, setState] = useState<'idle' | 'ringing' | 'done' | 'failed'>(existing ? 'done' : 'idle')
+  const [result, setResult] = useState<CheckinResult | null>(existing)
+  const [showTranscript, setShowTranscript] = useState(false)
+  const poll = useRef<number>(0)
+
+  const start = async () => {
+    setState('ringing')
+    try {
+      await api.checkinStart(id, course)
+      poll.current = window.setInterval(async () => {
+        const r = await api.checkinResult(id)
+        if (r.status === 'done' && r.result) {
+          window.clearInterval(poll.current)
+          setResult(r.result); setState('done')
+        } else if (r.status === 'failed') {
+          window.clearInterval(poll.current)
+          setState('failed')
+        }
+      }, 2000)
+    } catch { setState('failed') }
+  }
+  useEffect(() => () => window.clearInterval(poll.current), [])
+
+  return (
+    <Section title="AI check-in call"
+      right={demoMode
+        ? <span className="chip" style={{ background: 'var(--surface-2)', color: 'var(--status-warning)' }}>DEMO MODE</span>
+        : <span className="chip" style={{ background: 'var(--surface-2)', color: 'var(--series-3)' }}>LIVE</span>}>
+      {state === 'idle' && (
+        <>
+          <p className="mt-0" style={{ color: 'var(--text-secondary)' }}>
+            Places a short, optional phone call. The agent asks how things are going, finds the
+            <em> reason</em> behind the numbers, and offers the right help. Framed as support, never a score.
+          </p>
+          <button onClick={start} className="cursor-pointer flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold"
+            style={{ background: 'var(--series-1)', color: '#fff', border: 'none' }}>
+            <PhoneOutgoing size={16} /> Check in with a call
+          </button>
+        </>
+      )}
+      {state === 'ringing' && (
+        <div className="flex items-center gap-4 py-4">
+          <span className="relative flex">
+            <span className="ringing absolute inline-flex h-10 w-10 rounded-full" style={{ background: 'var(--series-1)' }} />
+            <span className="relative inline-flex items-center justify-center h-10 w-10 rounded-full" style={{ background: 'var(--series-1)' }}>
+              <PhoneCall size={18} color="#fff" />
+            </span>
+          </span>
+          <div>
+            <div className="font-semibold">Calling…</div>
+            <div style={{ color: 'var(--text-muted)' }}>{demoMode ? 'Demo mode: seeded result incoming' : 'Live call in progress — take it on speaker'}</div>
+          </div>
+        </div>
+      )}
+      {state === 'failed' && (
+        <div style={{ color: 'var(--status-critical)' }}>
+          Call failed. <button onClick={start} className="underline cursor-pointer" style={{ background: 'none', border: 'none', color: 'inherit' }}>Retry</button>
+          {' '}or flip DEMO_MODE=1 in .env.
+        </div>
+      )}
+      {state === 'done' && result && (
+        <div className="fade-up">
+          <div className="flex flex-wrap gap-2">
+          <span className="chip" style={{ background: 'color-mix(in oklab, var(--series-2) 20%, var(--surface-2))', color: 'var(--text-primary)' }}>
+              {REASON_LABEL[result.reason_category] ?? result.reason_category}
+            </span>
+            {(result.secondary ?? []).map(s => (
+              <span key={s} className="chip" style={{ background: 'var(--surface-2)', color: 'var(--text-secondary)' }}>
+                + {REASON_LABEL[s] ?? s}
+              </span>
+            ))}
+            {result.urgent && <span className="chip" style={{ background: 'var(--status-critical)', color: '#fff' }}>URGENT — escalated</span>}
+          </div>
+          <p style={{ color: 'var(--text-secondary)' }}>{result.summary}</p>
+          <div className="flex items-start gap-2 p-3 rounded-lg" style={{ background: 'var(--surface-2)' }}>
+            <CheckCircle2 size={16} style={{ color: 'var(--status-good)', marginTop: 2, flexShrink: 0 }} />
+            <div><span className="font-semibold">Suggested next step:</span> <span style={{ color: 'var(--text-secondary)' }}>{result.next_action}</span></div>
+          </div>
+          {result.transcript && result.transcript.length > 0 && (
+            <button onClick={() => setShowTranscript(v => !v)} className="mt-2 cursor-pointer text-xs underline"
+              style={{ background: 'none', border: 'none', color: 'var(--text-muted)' }}>
+              {showTranscript ? 'Hide transcript' : 'Show transcript'}
+            </button>
+          )}
+          {showTranscript && (
+            <div className="mt-2 flex flex-col gap-1.5 max-h-44 overflow-auto pr-1">
+              {result.transcript!.map((t, i) => (
+                <div key={i} className="text-xs p-2 rounded-lg"
+                  style={{
+                    background: t.role === 'agent' ? 'var(--surface-2)' : 'color-mix(in oklab, var(--series-1) 14%, var(--surface-2))',
+                    color: 'var(--text-secondary)', alignSelf: t.role === 'agent' ? 'flex-start' : 'flex-end', maxWidth: '85%',
+                  }}>
+                  {t.text}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+    </Section>
+  )
+}
+
+/* ------------------------------------------------ Self-Advocate */
+function Advocate({ id, course }: { id: string; course: string }) {
+  const [draft, setDraft] = useState('')
+  const [method, setMethod] = useState('')
+  const [busy, setBusy] = useState(false)
+  const gen = async () => {
+    setBusy(true)
+    const r = await api.advocate(id, course)
+    setDraft(r.draft); setMethod(r.method); setBusy(false)
+  }
+  return (
+    <Section title="Self-Advocate" right={<Mail size={15} style={{ color: 'var(--series-1)' }} />}>
+      {!draft ? (
+        <>
+          <p className="mt-0" style={{ color: 'var(--text-secondary)' }}>
+            Drafts a polite, evidence-backed extension or make-up request from the clash data.
+            The student reviews and sends it — nothing goes out automatically.
+          </p>
+          <button onClick={gen} disabled={busy} className="cursor-pointer px-4 py-2.5 rounded-xl font-semibold"
+            style={{ background: 'var(--surface-2)', color: 'var(--text-primary)', border: '1px solid var(--border)' }}>
+            {busy ? 'Drafting…' : 'Draft the request'}
+          </button>
+        </>
+      ) : (
+        <div className="fade-up">
+          <textarea value={draft} onChange={e => setDraft(e.target.value)} rows={11}
+            className="w-full p-3 rounded-lg text-[12.5px] leading-relaxed"
+            style={{ background: 'var(--surface-0)', color: 'var(--text-secondary)', border: '1px solid var(--border)', resize: 'vertical', fontFamily: 'inherit' }} />
+          <div className="mt-2 flex items-center justify-between">
+            <span className="text-xs" style={{ color: 'var(--text-muted)' }}>Drafted by {method} · review before sending</span>
+            <button className="cursor-pointer px-3 py-1.5 rounded-lg text-sm font-semibold"
+              style={{ background: 'var(--series-1)', color: '#fff', border: 'none' }}
+              onClick={() => navigator.clipboard.writeText(draft)}>
+              Copy to clipboard
+            </button>
+          </div>
+        </div>
+      )}
+    </Section>
+  )
+}
+
+/* ------------------------------------------------ Marks at Stake */
+function Marks({ marks }: { marks: MarksAtStake }) {
+  const ranked = marks.topics.filter(t => t.marks_at_stake !== null)
+  const max = Math.max(...ranked.map(t => t.marks_at_stake!), 1)
+  return (
+    <Section title="Marks at stake" right={<Target size={15} style={{ color: 'var(--series-2)' }} />}>
+      {marks.headline && <p className="mt-0 font-semibold">{marks.headline}</p>}
+      <div className="flex flex-col gap-2.5">
+        {ranked.slice(0, 5).map(t => (
+          <div key={t.topic}>
+            <div className="flex justify-between text-xs mb-1">
+              <span style={{ color: 'var(--text-secondary)' }}>{t.topic}</span>
+              <span className="tabular-nums font-semibold">{t.marks_at_stake} marks</span>
+            </div>
+            <div style={{ height: 8, borderRadius: 4, background: 'var(--surface-3)' }}>
+              <div style={{
+                width: `${(t.marks_at_stake! / max) * 100}%`, height: 8, borderRadius: 4,
+                background: 'var(--series-2)',
+              }} />
+            </div>
+            <div className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
+              {t.avg_share_pct}% of past midsems · proficiency {Math.round((t.proficiency ?? 0) * 100)}%
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-3 text-xs" style={{ color: 'var(--text-muted)' }}>
+        Past-paper weightage ({marks.based_on.join(', ')}) × this student's weak topics, out of {marks.midsem_total_marks} marks.
+      </div>
+    </Section>
+  )
+}
+
+/* ------------------------------------------------ Grade forecaster */
+function Forecast({ f }: { f: GradeForecast }) {
+  return (
+    <Section title="Grade forecaster" right={<GraduationCap size={15} style={{ color: 'var(--series-3)' }} />}>
+      <div className="flex items-center gap-2 mb-3" style={{ color: 'var(--text-secondary)' }}>
+        <Clock size={14} />
+        {f.completed_weight_pct}% of the grade done · {f.remaining_weight_pct}% still to play for
+        ({f.remaining.map(r => r.name).join(', ')})
+      </div>
+      <table className="w-full text-sm border-collapse">
+        <thead>
+          <tr style={{ color: 'var(--text-muted)', fontSize: 11, textTransform: 'uppercase' }}>
+            <th className="text-left py-1 font-semibold">Grade band*</th>
+            <th className="text-right py-1 font-semibold">Needed avg on remaining work</th>
+          </tr>
+        </thead>
+        <tbody>
+          {f.bands.map(b => (
+            <tr key={b.grade} style={{ borderTop: '1px solid #262624' }}>
+              <td className="py-1.5 font-semibold">{b.grade}</td>
+              <td className="py-1.5 text-right tabular-nums"
+                style={{ color: b.reachable ? 'var(--text-primary)' : 'var(--text-muted)' }}>
+                {b.reachable ? `${b.needed_avg_pct_remaining}%` : 'out of reach'}
+              </td>
+            </tr>
+          ))}
+          <tr style={{ borderTop: '1px solid #262624' }}>
+            <td className="py-1.5 font-semibold" style={{ color: 'var(--status-critical)' }}>NC floor</td>
+            <td className="py-1.5 text-right tabular-nums" style={{ color: 'var(--status-critical)' }}>
+              stay above {f.nc_floor_avg_pct_remaining}%
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div className="mt-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+        *{f.method_note}
+      </div>
+    </Section>
+  )
+}
