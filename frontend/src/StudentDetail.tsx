@@ -9,6 +9,7 @@ import { Avatar, Card, CountUp, Pill, RangeBar, RiskRing, Skeleton, Sparkline, S
 import { useCourseData } from './useCourseData'
 import { EASE_OUT, REASON_LABEL, TIER_COLOR, pct, tierOf } from './lib'
 import { AfterCall, AgreedForStudent } from './AfterCall'
+import { CallBrief, TeachingFocus } from './StaffCards'
 
 type Audience = 'staff' | 'student'
 
@@ -20,7 +21,7 @@ export function StudentDetail({ id, course, demoMode, defaultPhoneHint, onBack, 
 }) {
   const reduce = useReducedMotion()
   const [sv, setSv] = useState<StudentView | null>(null)
-  const { marks, forecast, loading } = useCourseData(id, course)
+  const { marks, loading } = useCourseData(id, course)
 
   const [call, setCall] = useState<CheckinResult | null>(null)
 
@@ -87,23 +88,19 @@ export function StudentDetail({ id, course, demoMode, defaultPhoneHint, onBack, 
         </div>
       </motion.section>
 
-      <StepHeading n={1} of={3} title="Why they're flagged" hint="What the midsem and the weeks so far are saying." />
+      {/* The professor's page has its own cards: the planning tools (what-if, grade forecaster,
+          email to the professor) belong to the student and live on the student's dashboard. */}
+      <StepHeading n={1} of={2} title="Why they're flagged" hint="What the midsem and the weeks so far are saying, and what to go over with them." />
       <div className={`grid lg:grid-cols-2 gap-4 transition-opacity duration-200 ${loading ? 'opacity-60' : ''}`} aria-busy={loading}>
         <MidsemCard c={c} audience="staff" />
-        {marks === undefined ? <Skeleton className="min-h-[420px] rounded-[22px]" /> : marks ? <Marks marks={marks} audience="staff" /> : <NoPapers course={course} />}
+        {marks === undefined ? <Skeleton className="min-h-[420px] rounded-[22px]" /> : <TeachingFocus name={sv.name} c={c} marks={marks} />}
       </div>
 
-      <StepHeading n={2} of={3} title="What could change it" hint="Try a plan and see the risk move. Two thirds of the grade is still open." />
-      <div className={`grid lg:grid-cols-2 gap-4 transition-opacity duration-200 ${loading ? 'opacity-60' : ''}`} aria-busy={loading}>
-        <WhatIf id={id} course={course} baseRisk={c.risk} baseRange={c.score_range} graded={midsem} audience="staff" />
-        {forecast === undefined ? <Skeleton className="min-h-[420px] rounded-[22px]" /> : forecast && <Forecast f={forecast} audience="staff" />}
-      </div>
-
-      <StepHeading n={3} of={3} title="Reach out" hint="Support first. Nothing is sent or scheduled without the student's say." />
+      <StepHeading n={2} of={2} title="Reach out" hint="Support first. Nothing is sent or scheduled without the student's say." />
       <div className="grid lg:grid-cols-2 gap-4">
+        <CallBrief name={sv.name} c={c} clash={sv.clashes[0]} />
         <Checkin key={course} id={id} course={course} demoMode={demoMode} defaultPhoneHint={defaultPhoneHint} existing={call}
           audience="staff" onResult={setCall} />
-        <Advocate id={id} course={course} audience="staff" />
       </div>
       {call?.followup && (
         <AfterCall id={id} name={sv.name} result={call}

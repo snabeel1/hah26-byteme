@@ -10,14 +10,16 @@ const CLASS_PROMPTS = [
   'What is the most common reason students are struggling?',
   'How heavy is the end-sem exam window for my class?',
 ]
+// A course team member looking at one student: why, what to cover, what happened on the call
 const STUDENT_PROMPTS = [
-  'Why is the risk this high?',
-  'Which topics cost the most marks in the end-sem exam?',
-  'What do I need in the remaining work for a B?',
-  'Should I ask for an extension?',
+  'Why is this student flagged?',
+  'What should the TA slot cover?',
+  'What did they say on the check-in call?',
+  'What is still to do after the call?',
 ]
+// The student, on their own dashboard: never "risk", always "you"
 const MY_PROMPTS = [
-  'Why is my risk this high?',
+  'Where do I stand in this course?',
   'What should I revise first for the end-sem exam?',
   'What do I need on the rest for a B?',
   'Should I ask for an extension?',

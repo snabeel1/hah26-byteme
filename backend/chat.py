@@ -128,7 +128,9 @@ def student_context(course: str, sid: str, checkin: dict | None) -> str:
 
 
 # ---------------------------------------------------------------- offline fallback
-def fallback_answer(question: str, course: str, sid: str | None, checkin: dict | None) -> str:
+def fallback_answer(question: str, course: str, sid: str | None, checkin: dict | None,
+                    you: bool = False) -> str:
+    """Offline answers. you=True: the student on their own dashboard ("you", never "risk")."""
     q = question.lower()
     clash = domain.detect_clashes()[0]
     if sid:
@@ -137,12 +139,13 @@ def fallback_answer(question: str, course: str, sid: str | None, checkin: dict |
         r = df[df.id == sid].iloc[0]
         reasons = scoring.reasons_for(s, course, r)
         m = domain.marks_at_stake(s, course)
-        if any(w in q for w in ["topic", "revise", "study", "focus", "first", "prioriti", "marks"]) and m:
+        if any(w in q for w in ["topic", "revise", "study", "focus", "first", "prioriti", "marks", "cover"]) and m:
             top = [t for t in m["topics"] if t["marks_at_stake"] is not None][:3]
             return ("Start where the most marks are at stake:\n" +
                     "\n".join(f"- **{t['topic']}**: about {t['marks_at_stake']} marks "
                               f"({t['avg_share_pct']}% of past end-sem exams)" for t in top) +
-                    "\nA TA slot on the first one this week is the fastest win.")
+                    ("\nA TA slot on the first one this week is the fastest win." if you
+                     else "\nPut the first one at the top of the TA slot's agenda."))
         if any(w in q for w in ["grade", "need", "pass", "nc", "score"]):
             f = domain.grade_forecast(s, course, scoring.STUDENTS,
                                       (round(r.score_lo), round(r.score_mid), round(r.score_hi)))
@@ -152,8 +155,9 @@ def fallback_answer(question: str, course: str, sid: str | None, checkin: dict |
                     + f". To stay clear of the fail line (NC), keep above {f['nc_floor_avg_pct_remaining']}%.")
         if any(w in q for w in ["week", "clash", "extension", "exam", "schedule"]):
             return (f"{clash['window_start']} to {clash['window_end']} has {clash['note']}. "
-                    "The Self-Advocate card can draft a polite extension request with that evidence; "
-                    "you review it and send it yourself.")
+                    + ("The Self-Advocate card can draft a polite extension request with that evidence; "
+                       "you review it and send it yourself." if you else
+                       "The student can draft a request from their own dashboard; it will cite these dates."))
         if checkin and any(w in q for w in ["call", "check", "said", "talk", "agreed", "promise", "ta slot"]):
             f = checkin.get("followup")
             if f:
@@ -161,9 +165,13 @@ def fallback_answer(question: str, course: str, sid: str | None, checkin: dict |
                     f"- {a['title']}: {'done' if a['status'] == 'done' else 'due ' + str(a.get('due'))}"
                     + (f" ({a['note']})" if a.get("note") else "") for a in f["actions"]))
             return f"From the check-in call: {checkin.get('summary')} Suggested next step: {checkin.get('next_action')}"
-        return (f"{s['name']}'s risk of a poor final result in {course} is {_pct(float(r.risk))}, mainly because:\n" +
+        if you:
+            return (f"Your chance of a poor finish in {course} is {_pct(float(r.risk))} if nothing changes, mainly because:\n" +
+                    "\n".join(f"- {x}" for x in reasons[:3]) +
+                    "\nTry the what-if sliders: going to class and handing work in on time brings it down.")
+        return (f"{s['name']} is flagged in {course} ({_pct(float(r.risk))} chance of a poor final result), mainly because:\n" +
                 "\n".join(f"- {x}" for x in reasons[:3]) +
-                "\nTry the what-if sliders: attending the next two weeks and submitting on time brings it down.")
+                "\nA check-in call finds out what is behind it.")
     # professor / class view
     df = scoring.score_course(course)
     high = df[df.risk >= 0.7].sort_values("risk", ascending=False)
@@ -199,4 +207,5 @@ def answer(messages: list[dict], course: str, sid: str | None, checkin: dict | N
                 return {"reply": reply, "method": f"Groq ({llm.model_name()})"}
         except Exception as e:  # never let the demo stall on an API hiccup
             print("groq chat failed, falling back:", e)
-    return {"reply": fallback_answer(question, course, sid, checkin), "method": "offline assistant"}
+    return {"reply": fallback_answer(question, course, sid, checkin, you=bool(sid) and audience_kind == "student"),
+            "method": "offline assistant"}
