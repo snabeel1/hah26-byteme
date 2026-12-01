@@ -6,6 +6,8 @@ export const TIER_COLOR: Record<Tier, string> = {
   ok: 'var(--color-ok)',
 }
 export const TIER_LABEL: Record<Tier, string> = { high: 'High risk', watch: 'Watch', ok: 'On track' }
+/** The student's own page never labels them: it says what to do instead. */
+export const STUDENT_TIER_LABEL: Record<Tier, string> = { high: 'Needs a plan', watch: 'Worth a look', ok: 'On track' }
 export const TIER_BLURB: Record<Tier, string> = {
   high: '70%+ chance of a poor final result',
   watch: '30–70%: worth a friendly nudge',

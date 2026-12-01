@@ -17,21 +17,41 @@ from datetime import date
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
 ROOT = Path(__file__).resolve().parents[1]
 load_dotenv(ROOT / ".env")
 
-from . import domain, llm, scoring  # noqa: E402  (need .env first)
+from . import domain, followup, llm, scoring  # noqa: E402  (need .env first)
 
 app = FastAPI(title="Midsem Radar API")
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"],
                    allow_methods=["*"], allow_headers=["*"])
 
 SEEDS = json.loads((ROOT / "data" / "demo_seeds.json").read_text())
-CALLS: dict[str, dict] = {}  # student_id -> {mode, started, conversation_id?, result?}
+
+# Calls are kept on disk so a finished call (and the teacher's ticks on its follow-up actions)
+# survives a restart. data/runtime/ is gitignored: it holds transcripts, which stay local.
+RUNTIME = ROOT / "data" / "runtime" / "calls.json"
+
+
+def _load_calls() -> dict[str, dict]:
+    try:
+        return json.loads(RUNTIME.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def save_calls() -> None:
+    RUNTIME.parent.mkdir(parents=True, exist_ok=True)
+    tmp = RUNTIME.with_suffix(".tmp")
+    tmp.write_text(json.dumps(CALLS, indent=1), encoding="utf-8")
+    tmp.replace(RUNTIME)
+
+
+CALLS: dict[str, dict] = _load_calls()  # student_id -> {mode, course, started, conversation_id?, result?}
 
 
 def demo_mode() -> bool:
@@ -53,6 +73,13 @@ def student_by_id(sid: str) -> dict:
         if s["id"] == sid:
             return s
     raise HTTPException(404, f"no student {sid}")
+
+
+def _result_for(sid: str, course: str | None = None) -> dict | None:
+    call = CALLS.get(sid) or {}
+    if course and call.get("course") not in (None, course):
+        return None
+    return call.get("result")
 
 
 def course_or_400(course: str) -> str:
@@ -91,7 +118,7 @@ def class_view(course: str):
             "score_range": [round(float(row.score_lo)), round(float(row.score_mid)),
                             round(float(row.score_hi))],
             "reasons": scoring.reasons_for(s, course, row),
-            "checkin": CALLS.get(s["id"], {}).get("result"),
+            "checkin": _result_for(s["id"], course),
         })
     out.sort(key=lambda x: -x["risk"])
     n_at_risk = sum(1 for x in out if x["at_risk"])
@@ -226,7 +253,8 @@ def checkin_start(sid: str, body: CheckinStart):
         # Nothing is dialled in demo mode, so a number is optional (offline backup on stage).
         # A typed number is still validated so the live and demo flows behave the same.
         to = normalize_phone(typed or default) if (typed or has_default) else None
-        CALLS[sid] = {"mode": "demo", "started": time.time(), "dynamic_variables": dyn}
+        CALLS[sid] = {"mode": "demo", "course": course, "started": time.time(), "dynamic_variables": dyn}
+        save_calls()
         return {"mode": "demo", "status": "ringing", "to": mask_phone(to) if to else None,
                 "note": "DEMO MODE: no real call; seeded result will arrive in a few seconds"}
     if not typed and not has_default:
@@ -237,8 +265,9 @@ def checkin_start(sid: str, body: CheckinStart):
         resp = el.place_call(to, dyn)
     except Exception as e:
         raise HTTPException(502, f"ElevenLabs call failed: {e}")
-    CALLS[sid] = {"mode": "live", "started": time.time(),
+    CALLS[sid] = {"mode": "live", "course": course, "started": time.time(),
                   "conversation_id": resp.get("conversation_id"), "dynamic_variables": dyn}
+    save_calls()
     return {"mode": "live", "status": "ringing", "to": mask_phone(to),
             "conversation_id": resp.get("conversation_id")}
 
@@ -256,8 +285,7 @@ def checkin_result(sid: str):
             return {"status": "in-progress"}
         seed = SEEDS["checkin_results"].get(sid) or SEEDS["checkin_results"]["default"]
         result = {**seed, "mode": "demo", "next_action": llm.NEXT_ACTION[seed["reason_category"]]}
-        call["result"] = result
-        return {"status": "done", "result": result}
+        return {"status": "done", "result": _finish(sid, call, result)}
 
     from . import elevenlabs_client as el
     convo = el.get_conversation(call["conversation_id"])
@@ -265,6 +293,11 @@ def checkin_result(sid: str):
         return {"status": convo.get("status", "in-progress")}
     if convo.get("status") == "failed":
         return {"status": "failed"}
+    return {"status": "done", "result": _finish(sid, call, _from_conversation(convo))}
+
+
+def _from_conversation(convo: dict) -> dict:
+    from . import elevenlabs_client as el
     parsed = el.parse_result(convo)
     # If the agent's analysis did not return a category, classify the transcript ourselves
     if parsed["reason_category"] in (None, "", "other") and parsed["transcript"]:
@@ -277,8 +310,109 @@ def checkin_result(sid: str):
             parsed["summary"] = cls.get("summary")
     parsed["mode"] = "live"
     parsed["next_action"] = llm.NEXT_ACTION.get(parsed["reason_category"], llm.NEXT_ACTION["other"])
-    call["result"] = parsed
-    return {"status": "done", "result": parsed}
+    return parsed
+
+
+def _finish(sid: str, call: dict, result: dict) -> dict:
+    """Attach the teacher's follow-up plan to a finished call and save it."""
+    course = call.get("course") or "CS F342"
+    called_on = None
+    if result.get("called_at"):
+        called_on = date.fromisoformat(result["called_at"][:10])
+    else:
+        result["called_at"] = time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime(call.get("started") or time.time()))
+    result["course"] = course
+    result["followup"] = followup.build(student_by_id(sid), course, result, called_on)
+    call["result"] = result
+    save_calls()
+    return result
+
+
+class ImportCall(BaseModel):
+    course: str
+    conversation_id: str
+
+
+@app.post("/api/checkin/{sid}/import")
+def checkin_import(sid: str, body: ImportCall):
+    """Attach a call that already happened (by its ElevenLabs conversation ID) to a student."""
+    student_by_id(sid)
+    course = course_or_400(body.course)
+    if not os.environ.get("ELEVENLABS_API_KEY"):
+        raise HTTPException(400, "Needs ELEVENLABS_API_KEY")
+    from . import elevenlabs_client as el
+    try:
+        convo = el.get_conversation(body.conversation_id)
+    except Exception as e:
+        raise HTTPException(502, f"Could not fetch the conversation: {e}")
+    if convo.get("status") != "done":
+        raise HTTPException(409, f"The call is not finished yet ({convo.get('status')})")
+    call = {"mode": "live", "course": course, "started": time.time(), "conversation_id": body.conversation_id}
+    CALLS[sid] = call
+    return {"status": "done", "result": _finish(sid, call, _from_conversation(convo))}
+
+
+class ActionUpdate(BaseModel):
+    status: str | None = None  # "todo" | "done"
+    note: str | None = None    # e.g. the booked TA slot: "Thu 3 Dec, 4 pm, Lab 2"
+
+
+@app.patch("/api/checkin/{sid}/actions/{aid}")
+def update_action(sid: str, aid: str, body: ActionUpdate):
+    result = (CALLS.get(sid) or {}).get("result")
+    if not result or not result.get("followup"):
+        raise HTTPException(404, "no follow-up for this student")
+    action = next((a for a in result["followup"]["actions"] if a["id"] == aid), None)
+    if not action:
+        raise HTTPException(404, f"no action {aid}")
+    if body.status is not None:
+        if body.status not in ("todo", "done"):
+            raise HTTPException(400, "status is todo or done")
+        action["status"] = body.status
+        action["done_at"] = date.today().isoformat() if body.status == "done" else None
+    if body.note is not None:
+        action["note"] = body.note.strip()[:200]
+    save_calls()
+    return result["followup"]
+
+
+@app.get("/api/checkins")
+def checkins(course: str):
+    """The class's inbox: every finished call for this course, open actions first."""
+    course = course_or_400(course)
+    out = []
+    for sid, call in CALLS.items():
+        r = call.get("result")
+        if not r or call.get("course") not in (None, course):
+            continue
+        f = r.get("followup") or {}
+        acts = f.get("actions") or []
+        open_ = [a for a in acts if a["status"] != "done"]
+        nxt = min(open_, key=lambda a: a.get("due") or "9999") if open_ else None
+        out.append({
+            "student_id": sid, "name": student_by_id(sid)["name"],
+            "called_at": r.get("called_at"), "mode": r.get("mode"),
+            "reason_category": r.get("reason_category"), "urgent": bool(r.get("urgent")),
+            "headline": f.get("headline") or r.get("summary"),
+            "how_they_feel": f.get("how_they_feel"),
+            "n_actions": len(acts), "n_open": len(open_),
+            "next": {"title": nxt["title"], "due": nxt.get("due")} if nxt else None,
+        })
+    out.sort(key=lambda x: (not x["urgent"], x["n_open"] == 0, (x["next"] or {}).get("due") or "9999"))
+    return {"course": course, "calls": out}
+
+
+@app.get("/api/checkin/{sid}/audio")
+def checkin_audio(sid: str):
+    call = CALLS.get(sid) or {}
+    if call.get("mode") != "live" or not call.get("conversation_id"):
+        raise HTTPException(404, "no recording (demo calls have none)")
+    from . import elevenlabs_client as el
+    try:
+        audio = el.get_audio(call["conversation_id"])
+    except Exception as e:
+        raise HTTPException(502, f"Could not fetch the recording: {e}")
+    return Response(audio, media_type="audio/mpeg", headers={"Cache-Control": "private, max-age=3600"})
 
 
 class AdvocateReq(BaseModel):

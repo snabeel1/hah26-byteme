@@ -10,13 +10,14 @@ Endpoints (checked against the ElevenLabs API reference, Nov 2026):
        body: agent_id, agent_phone_number_id, to_number,
              conversation_initiation_client_data.dynamic_variables
        -> { success, message, conversation_id, callSid }
-  GET  https://api.elevenlabs.io/v1/convai/conversations/{conversation_id}
+  GET  https://api.elevenlabs.io/v1/convai/conversations/{conversation_id}[/audio]
        -> { status: initiated|in-progress|processing|done|failed,
             transcript: [...], analysis: { transcript_summary, data_collection_results } }
 """
 from __future__ import annotations
 
 import os
+from datetime import datetime, timezone
 
 import httpx
 
@@ -105,8 +106,14 @@ def parse_result(convo: dict) -> dict:
 
     transcript = [{"role": t.get("role"), "text": t.get("message")}
                   for t in (convo.get("transcript") or []) if t.get("message")]
+    meta = convo.get("metadata") or {}
+    started = meta.get("start_time_unix_secs")
     return {
         "status": convo.get("status"),
+        "conversation_id": convo.get("conversation_id"),
+        "called_at": datetime.fromtimestamp(started, timezone.utc).isoformat() if started else None,
+        "duration_secs": meta.get("call_duration_secs"),
+        "has_audio": bool(convo.get("has_audio")),
         "reason_category": val("reason_category", "other"),
         "weak_topics": val("weak_topics", []),
         "requested_help": val("requested_help", "none"),
@@ -114,3 +121,10 @@ def parse_result(convo: dict) -> dict:
         "urgent": bool(val("urgent", False)),
         "transcript": transcript,
     }
+
+
+def get_audio(conversation_id: str) -> bytes:
+    """The call recording (MP3) for a finished conversation."""
+    r = httpx.get(f"{BASE}/v1/convai/conversations/{conversation_id}/audio", headers=_headers(), timeout=60)
+    r.raise_for_status()
+    return r.content

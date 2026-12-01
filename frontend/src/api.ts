@@ -75,6 +75,53 @@ export interface CheckinResult {
   transcript?: { role: string; text: string }[]
   mode: string
   next_action: string
+  course?: string
+  called_at?: string
+  duration_secs?: number
+  has_audio?: boolean
+  followup?: FollowUp
+}
+
+export interface FollowAction {
+  id: string
+  kind: 'escalate' | 'book_ta' | 'share_practice' | 'study_plan' | 'advocate' | 'support' | 'follow_up'
+  title: string
+  detail: string
+  owner: string
+  due: string | null
+  status: 'todo' | 'done'
+  note: string
+  student_sees: string
+  done_at?: string | null
+}
+
+export interface FollowUp {
+  headline: string
+  student_wants: string[]
+  how_they_feel: string
+  key_quote: string
+  topics: { topic: string; said: string | null; source: 'student' | 'assistant' | 'radar'; proficiency: number | null; endsem_marks: number | null }[]
+  promises: string[]
+  actions: FollowAction[]
+  call_notes: string[]
+  student_message: string
+  called_on: string
+  endsem: string | null
+  method: string
+}
+
+export interface InboxItem {
+  student_id: string
+  name: string
+  called_at: string | null
+  mode: string
+  reason_category: string
+  urgent: boolean
+  headline: string
+  how_they_feel: string | null
+  n_actions: number
+  n_open: number
+  next: { title: string; due: string | null } | null
 }
 
 export interface MarksAtStake {
@@ -142,6 +189,10 @@ export const api = {
       body: JSON.stringify({ course, to_number: toNumber?.trim() || null }) })),
   checkinResult: (id: string) => j<{ status: string; result?: CheckinResult }>(
     fetch(`/api/checkin/${id}/result`)),
+  updateAction: (id: string, aid: string, body: { status?: 'todo' | 'done'; note?: string }) => j<FollowUp>(
+    fetch(`/api/checkin/${id}/actions/${aid}`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })),
+  inbox: (course: string) => j<{ course: string; calls: InboxItem[] }>(fetch(`/api/checkins?course=${encodeURIComponent(course)}`)),
+  audioUrl: (id: string) => `/api/checkin/${id}/audio`,
   advocate: (id: string, course: string) => j<{ draft: string; method: string; note: string }>(
     fetch(`/api/advocate/${id}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ course }) })),
   marks: (id: string, course: string) => j<MarksAtStake>(

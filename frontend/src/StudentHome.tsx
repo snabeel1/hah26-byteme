@@ -6,7 +6,7 @@ import { useCourseData } from './useCourseData'
 import { Card, RiskRing, Skeleton, StepHeading } from './ui'
 import { Advocate, Checkin, Forecast, Marks, MidsemCard, NoPapers, WhatIf } from './StudentDetail'
 import { ClashTimeline } from './Timeline'
-import { EASE_OUT, TIER_COLOR, TIER_LABEL, fmtDate, tierOf } from './lib'
+import { EASE_OUT, STUDENT_TIER_LABEL, TIER_COLOR, fmtDate, tierOf } from './lib'
 
 /** The student's own dashboard: only their data, written to "you". */
 export function StudentHome({ id, course, asOf, demoMode, defaultPhoneHint, onCourse, titles }: {
@@ -68,7 +68,7 @@ export function StudentHome({ id, course, asOf, demoMode, defaultPhoneHint, onCo
               </div>
               <div className="mt-4 flex items-center gap-1.5 text-[13px] text-ink-2">
                 <span className="w-1.5 h-1.5 rounded-full" style={{ background: TIER_COLOR[t] }} />
-                {TIER_LABEL[t]}{mid && <span className="text-ink-3"> · midsem {mid.score}/{mid.out_of}</span>}
+                {STUDENT_TIER_LABEL[t]}{mid && <span className="text-ink-3"> · midsem {mid.score}/{mid.out_of}</span>}
               </div>
             </motion.button>
           )
@@ -97,7 +97,8 @@ export function StudentHome({ id, course, asOf, demoMode, defaultPhoneHint, onCo
 
       <StepHeading n={ahead.length > 0 ? 4 : 3} of={steps} title="Get help" hint="Private, optional, and you stay in control." />
       <div className="grid lg:grid-cols-2 gap-4">
-        <Checkin id={id} course={course} demoMode={demoMode} defaultPhoneHint={defaultPhoneHint} existing={sv.checkin} audience="student" />
+        <Checkin key={course} id={id} course={course} demoMode={demoMode} defaultPhoneHint={defaultPhoneHint}
+          existing={sv.checkin && (!sv.checkin.course || sv.checkin.course === course) ? sv.checkin : null} audience="student" />
         <Advocate id={id} course={course} audience="student" />
       </div>
     </div>

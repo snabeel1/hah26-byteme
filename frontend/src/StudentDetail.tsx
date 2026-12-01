@@ -8,6 +8,7 @@ import {
 import { Avatar, Card, CountUp, Pill, RangeBar, RiskRing, Skeleton, Sparkline, StepHeading, TierBadge } from './ui'
 import { useCourseData } from './useCourseData'
 import { EASE_OUT, REASON_LABEL, TIER_COLOR, pct, tierOf } from './lib'
+import { AfterCall, AgreedForStudent } from './AfterCall'
 
 type Audience = 'staff' | 'student'
 
@@ -21,7 +22,10 @@ export function StudentDetail({ id, course, demoMode, defaultPhoneHint, onBack, 
   const [sv, setSv] = useState<StudentView | null>(null)
   const { marks, forecast, loading } = useCourseData(id, course)
 
+  const [call, setCall] = useState<CheckinResult | null>(null)
+
   useEffect(() => { api.student(id).then(setSv) }, [id])
+  useEffect(() => { setCall(sv?.checkin && (!sv.checkin.course || sv.checkin.course === course) ? sv.checkin : null) }, [sv, course])
 
   if (!sv) return (
     <div className="max-w-[1680px] mx-auto px-4 sm:px-8 2xl:px-12 pt-8">
@@ -49,7 +53,7 @@ export function StudentDetail({ id, course, demoMode, defaultPhoneHint, onBack, 
               <div className="mt-2 flex flex-wrap items-center gap-2">
                 <TierBadge tier={tier} />
                 {midsem && <Pill>Midsem {midsem.score}/{midsem.out_of}</Pill>}
-                {sv.checkin && <Pill tone="ok"><PhoneCall size={12} /> Checked in</Pill>}
+                {call && <Pill tone="ok"><PhoneCall size={12} /> Checked in</Pill>}
               </div>
             </div>
           </div>
@@ -97,9 +101,14 @@ export function StudentDetail({ id, course, demoMode, defaultPhoneHint, onBack, 
 
       <StepHeading n={3} of={3} title="Reach out" hint="Support first. Nothing is sent or scheduled without the student's say." />
       <div className="grid lg:grid-cols-2 gap-4">
-        <Checkin id={id} course={course} demoMode={demoMode} defaultPhoneHint={defaultPhoneHint} existing={sv.checkin} audience="staff" />
+        <Checkin key={course} id={id} course={course} demoMode={demoMode} defaultPhoneHint={defaultPhoneHint} existing={call}
+          audience="staff" onResult={setCall} />
         <Advocate id={id} course={course} audience="staff" />
       </div>
+      {call?.followup && (
+        <AfterCall id={id} name={sv.name} result={call}
+          onChange={f => setCall(c => (c ? { ...c, followup: f } : c))} />
+      )}
     </div>
   )
 }
@@ -124,7 +133,7 @@ export function MidsemCard({ c, audience }: { c: CourseDetail; audience: Audienc
   return (
     <Card title={you ? 'What your midsem tells you' : 'What the midsem tells us'}
       hint={you ? 'Where the marks went, topic by topic, and how your weeks have gone.' : 'The reasons behind the score, weakest topic first.'}
-      info="Reasons come straight from the model's inputs: midsem marks per topic, the other scores so far, attendance and its trend, and missed or late work.">
+      info={you ? 'These come from your own marks, attendance and hand-ins so far. Nothing else is used.' : "Reasons come straight from the model's inputs: midsem marks per topic, the other scores so far, attendance and its trend, and missed or late work."}>
       <ul className="m-0 p-0 list-none flex flex-col gap-2">
         {c.reasons.map((r, i) => (
           <motion.li key={r} className="flex items-start gap-3 text-[13.5px] text-ink-2 leading-snug"
@@ -206,7 +215,7 @@ export function WhatIf({ id, course, baseRisk, baseRange, graded, audience }: {
   return (
     <Card title="What-if planner"
       hint={you ? 'Drag the sliders to try a plan for the next three weeks.' : 'Try a plan for the next three weeks and watch the risk move.'}
-      info="Every change re-runs the same risk model live, against the whole class. Nothing here is pre-baked.">
+      info={you ? 'Every change re-runs the prediction live with your numbers. Nothing here is pre-baked.' : 'Every change re-runs the same risk model live, against the whole class. Nothing here is pre-baked.'}>
       <div className="flex flex-col gap-5">
         <Slider label={you ? 'Classes you attend' : 'Classes attended'} value={att} display={`${att}%`} onChange={setAtt} />
         <Slider label="Next quiz or lab score" value={quiz} display={`${Math.round(quiz)}%`} onChange={setQuiz} />
@@ -242,7 +251,7 @@ export function WhatIf({ id, course, baseRisk, baseRange, graded, audience }: {
         </div>
       </div>
       <p className="m-0 mt-3 text-[12px] text-ink-3">
-        {graded ? <>The midsem ({graded.score}/{graded.out_of}) is done. </> : null}Risk is the chance of a poor final result.
+        {graded ? <>The midsem ({graded.score}/{graded.out_of}) is done. </> : null}{you ? 'The % is your chance of a poor finish. Lower is better.' : 'Risk is the chance of a poor final result.'}
       </p>
     </Card>
   )
@@ -275,7 +284,7 @@ export function Marks({ marks, audience }: { marks: MarksAtStake; audience: Audi
       info={<>How often each topic came up in past end-sem papers × {you ? 'your' : 'the student\'s'} own midsem or tutorial score on it. Based on {marks.based_on.join(', ')}.</>}>
       <div className="flex items-baseline gap-2">
         <span className="text-[44px] font-semibold leading-none tracking-[-0.02em] text-ink"><CountUp value={Math.round(marks.at_stake_total)} /></span>
-        <span className="text-[13.5px] text-ink-2">of {marks.compre_total_marks} end-sem marks at risk on topics already taught</span>
+        <span className="text-[13.5px] text-ink-2">of {marks.compre_total_marks} end-sem marks {you ? 'you can still win on topics already taught' : 'at risk on topics already taught'}</span>
       </div>
 
       <div className="mt-5 flex flex-col gap-3.5">
@@ -383,14 +392,15 @@ function loadPhone(): string {
   try { return localStorage.getItem(PHONE_KEY) ?? '' } catch { return '' }
 }
 
-export function Checkin({ id, course, demoMode, defaultPhoneHint, existing, audience }: {
+export function Checkin({ id, course, demoMode, defaultPhoneHint, existing, audience, onResult }: {
   id: string; course: string; demoMode: boolean; defaultPhoneHint: string | null
-  existing: CheckinResult | null; audience: Audience
+  existing: CheckinResult | null; audience: Audience; onResult?: (r: CheckinResult) => void
 }) {
   const you = audience === 'student'
   const reduce = useReducedMotion()
   const [state, setState] = useState<'idle' | 'ringing' | 'done' | 'failed'>(existing ? 'done' : 'idle')
   const [result, setResult] = useState<CheckinResult | null>(existing)
+  useEffect(() => { if (existing) { setResult(existing); setState(s => (s === 'ringing' ? s : 'done')) } }, [existing])
   const [showTranscript, setShowTranscript] = useState(false)
   const [phone, setPhone] = useState(loadPhone)
   const [calling, setCalling] = useState('')
@@ -412,7 +422,7 @@ export function Checkin({ id, course, demoMode, defaultPhoneHint, existing, audi
       poll.current = window.setInterval(async () => {
         try {
           const r = await api.checkinResult(id)
-          if (r.status === 'done' && r.result) { stop(); setResult(r.result); setState('done') }
+          if (r.status === 'done' && r.result) { stop(); setResult(r.result); setState('done'); onResult?.(r.result) }
           else if (r.status === 'failed') { stop(); setError('The call did not connect.'); setState('failed') }
         } catch { /* keep polling */ }
       }, 2000)
@@ -437,8 +447,8 @@ export function Checkin({ id, course, demoMode, defaultPhoneHint, existing, audi
   return (
     <Card title={you ? 'Talk it through' : 'AI check-in call'}
       hint={you ? 'A short, private call from your course team\'s assistant.' : 'A short, optional call that finds the reason behind the numbers.'}
-      info="An ElevenLabs voice agent asks how things are going, sorts the reason (overload, topic gap, health, personal, other) and suggests the right help. It is framed as support, never a score."
-      right={demoMode ? <Pill tone="watch">Demo</Pill> : <Pill tone="ok">Live</Pill>}>
+      info={you ? 'A voice assistant from your course team asks how things are going and lines up help. Only you and your course team see what was agreed.' : 'An ElevenLabs voice agent asks how things are going, sorts the reason (overload, topic gap, health, personal, other) and suggests the right help. It is framed as support, never a score.'}
+      right={you ? undefined : demoMode ? <Pill tone="watch">Demo</Pill> : <Pill tone="ok">Live</Pill>}>
       <AnimatePresence mode="wait" initial={false}>
         {(state === 'idle' || state === 'failed') && (
           <motion.div key="idle" className="flex-1 flex flex-col"
@@ -495,26 +505,47 @@ export function Checkin({ id, course, demoMode, defaultPhoneHint, existing, audi
         {state === 'done' && result && (
           <motion.div key="done" initial={{ opacity: 0, y: reduce ? 0 : 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
             transition={{ duration: 0.3, ease: EASE_OUT }}>
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-[12px] text-ink-3">Reason found:</span>
-              <Pill tone="accent">{REASON_LABEL[result.reason_category] ?? result.reason_category}</Pill>
-              {(result.secondary ?? []).map(s => <Pill key={s}>+ {REASON_LABEL[s] ?? s}</Pill>)}
-              {result.urgent && <Pill tone="high">Urgent · escalated</Pill>}
-            </div>
-            <p className="mt-3 mb-4 text-[14px] text-ink-2 leading-relaxed">{result.summary}</p>
-            <div className="flex items-start gap-3 p-4 rounded-xl bg-[rgb(14_156_110/0.1)] shadow-[inset_0_0_0_1px_rgb(14_156_110/0.35)]">
-              <CheckCircle size={18} className="text-ok mt-0.5 shrink-0" />
-              <div className="text-[13.5px]">
-                <div className="font-semibold text-ink">Suggested next step</div>
-                <div className="text-ink-2 mt-0.5">{result.next_action}</div>
-              </div>
-            </div>
+            {you ? (
+              result.followup
+                ? <AgreedForStudent f={result.followup} />
+                : <p className="m-0 text-[14.5px] text-ink-2 leading-relaxed">Thanks for talking to us. Your course team will be in touch with the help you asked for.</p>
+            ) : (
+              <>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-[12px] text-ink-3">Reason found:</span>
+                  <Pill tone="accent">{REASON_LABEL[result.reason_category] ?? result.reason_category}</Pill>
+                  {(result.secondary ?? []).map(s => <Pill key={s}>+ {REASON_LABEL[s] ?? s}</Pill>)}
+                  {result.urgent && <Pill tone="high">Urgent · escalated</Pill>}
+                </div>
+                <p className="mt-3 mb-4 text-[14px] text-ink-2 leading-relaxed">{result.summary}</p>
+                <div className="flex items-start gap-3 p-4 rounded-xl bg-[rgb(14_156_110/0.1)] shadow-[inset_0_0_0_1px_rgb(14_156_110/0.35)]">
+                  <CheckCircle size={18} className="text-ok mt-0.5 shrink-0" />
+                  <div className="text-[13.5px] flex-1">
+                    {result.followup ? (
+                      <>
+                        <div className="font-semibold text-ink">What happens next</div>
+                        <div className="text-ink-2 mt-0.5">{result.followup.actions.length} things to do, with dates and who does each.</div>
+                        <button className="btn btn-link btn-sm px-0 mt-1"
+                          onClick={() => document.getElementById('after-call')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })}>
+                          Open the follow-up plan <ArrowRight size={13} weight="bold" />
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <div className="font-semibold text-ink">Suggested next step</div>
+                        <div className="text-ink-2 mt-0.5">{result.next_action}</div>
+                      </>
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
 
             {result.transcript && result.transcript.length > 0 && (
               <>
                 <button onClick={() => setShowTranscript(v => !v)} aria-expanded={showTranscript} className="btn btn-ghost btn-sm mt-3 -ml-3">
                   <CaretDown size={15} className="transition-transform duration-200" style={{ transform: showTranscript ? 'rotate(180deg)' : undefined }} />
-                  {showTranscript ? 'Hide' : 'Read'} the call transcript
+                  {showTranscript ? 'Hide' : 'Read'} {you ? 'what we said' : 'the call transcript'}
                 </button>
                 <AnimatePresence initial={false}>
                   {showTranscript && (
@@ -568,7 +599,7 @@ export function Advocate({ id, course, audience }: { id: string; course: string;
   return (
     <Card title="Self-Advocate"
       hint={you ? 'A polite email asking your professor for a little flexibility.' : 'Drafts a polite, evidence-backed request for flexibility.'}
-      info="It uses the clash dates from the official handouts as evidence. The student edits it and sends it themselves; nothing goes out automatically.">
+      info={you ? 'It uses the exam dates from the official handouts as evidence. You edit it and send it yourself; nothing goes out automatically.' : 'It uses the clash dates from the official handouts as evidence. The student edits it and sends it themselves; nothing goes out automatically.'}>
       {!draft ? (
         <div className="flex-1 flex flex-col">
           <div className="flex-1 flex flex-col p-5 rounded-2xl bg-fill" aria-label="Preview of the email">

@@ -155,9 +155,11 @@ export default function App() {
               <button className="btn btn-secondary btn-sm w-8 sm:w-auto px-0 sm:px-3.5" onClick={() => setTour(true)} aria-label="How it works">
                 <Question size={17} weight="bold" /><span className="hidden sm:inline">How it works</span>
               </button>
-              <button className="btn btn-dark btn-sm w-8 sm:w-auto px-0 sm:px-3.5" onClick={() => setAbout(true)} aria-label="About the model">
-                <Flask size={17} weight="bold" /><span className="hidden sm:inline">About the model</span>
-              </button>
+              {view === 'class' && (
+                <button className="btn btn-dark btn-sm w-8 sm:w-auto px-0 sm:px-3.5" onClick={() => setAbout(true)} aria-label="About the model">
+                  <Flask size={17} weight="bold" /><span className="hidden sm:inline">About the model</span>
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -192,8 +194,17 @@ export default function App() {
 
       <footer className="mt-24 shadow-[0_-1px_0_var(--color-line)]">
         <div className="max-w-[1680px] mx-auto px-4 sm:px-8 2xl:px-12 py-8 flex flex-col md:flex-row gap-2 md:items-center justify-between text-[12.5px] text-ink-3">
-          <span><span className="num">Data as of {fmtLongDate(meta.as_of)}.</span> Synthetic demo class: no real student data. Risk model trained on OULAD (Kuzilek et al. 2017, CC BY 4.0).</span>
-          <span>Students opt in. Risk is an offer of help, never a label. · Team ByteMe · Hack After Hours 2026</span>
+          {view === 'student' ? (
+            <>
+              <span><span className="num">Updated {fmtLongDate(meta.as_of)}.</span> Only you and your course team can see this page. Demo data: no real students.</span>
+              <span>Calls and emails are optional, and nothing is sent without you. · Team ByteMe · Hack After Hours 2026</span>
+            </>
+          ) : (
+            <>
+              <span><span className="num">Data as of {fmtLongDate(meta.as_of)}.</span> Synthetic demo class: no real student data. Risk model trained on OULAD (Kuzilek et al. 2017, CC BY 4.0).</span>
+              <span>Students opt in. Risk is an offer of help, never a label. · Team ByteMe · Hack After Hours 2026</span>
+            </>
+          )}
         </div>
       </footer>
 

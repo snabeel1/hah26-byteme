@@ -117,6 +117,11 @@ def student_context(course: str, sid: str, checkin: dict | None) -> str:
         lines.append(f"Check-in call result: reason {checkin.get('reason_category')}"
                      f"{' + ' + ', '.join(checkin.get('secondary') or []) if checkin.get('secondary') else ''}. "
                      f"Summary: {checkin.get('summary')} Suggested next step: {checkin.get('next_action')}")
+        f = checkin.get("followup")
+        if f:
+            lines.append("Agreed after the call (status in brackets): " + "; ".join(
+                f"{a['title']} [{a['status']}{', ' + a['note'] if a.get('note') else ''}, due {a.get('due')}]"
+                for a in f["actions"]))
     else:
         lines.append("No check-in call has happened yet.")
     return "\n".join(lines)
@@ -149,7 +154,12 @@ def fallback_answer(question: str, course: str, sid: str | None, checkin: dict |
             return (f"{clash['window_start']} to {clash['window_end']} has {clash['note']}. "
                     "The Self-Advocate card can draft a polite extension request with that evidence; "
                     "you review it and send it yourself.")
-        if checkin and any(w in q for w in ["call", "check", "said", "talk"]):
+        if checkin and any(w in q for w in ["call", "check", "said", "talk", "agreed", "promise", "ta slot"]):
+            f = checkin.get("followup")
+            if f:
+                return ("From the check-in call: " + f["headline"] + "\nAgreed:\n" + "\n".join(
+                    f"- {a['title']}: {'done' if a['status'] == 'done' else 'due ' + str(a.get('due'))}"
+                    + (f" ({a['note']})" if a.get("note") else "") for a in f["actions"]))
             return f"From the check-in call: {checkin.get('summary')} Suggested next step: {checkin.get('next_action')}"
         return (f"{s['name']}'s risk of a poor final result in {course} is {_pct(float(r.risk))}, mainly because:\n" +
                 "\n".join(f"- {x}" for x in reasons[:3]) +

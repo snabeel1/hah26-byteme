@@ -4,6 +4,7 @@ import { ArrowRight, CaretRight, MagnifyingGlass, PhoneCall, X } from '@phosphor
 import { api, type ClassView, type Tier } from './api'
 import { Avatar, CountUp, InfoTip, RiskMeter, Skeleton, TierBadge } from './ui'
 import { RadarScope } from './RadarScope'
+import { CallsInbox } from './AfterCall'
 import { ClashTimeline } from './Timeline'
 import { EASE_OUT, TIER_BLURB, TIER_COLOR, TIER_LABEL, fmtDate } from './lib'
 
@@ -147,6 +148,9 @@ export function Dashboard({ course, title, onOpenStudent }:
         </div>
         <ClashTimeline clash={clash} />
       </motion.section>
+
+      {/* ── after the calls: what students said and what is still to do */}
+      <CallsInbox course={course} onOpenStudent={onOpenStudent} />
 
       {/* ── the ranked list */}
       <motion.section ref={listRef} className="card mt-6 overflow-hidden scroll-mt-32"
