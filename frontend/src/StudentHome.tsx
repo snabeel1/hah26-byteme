@@ -1,132 +1,138 @@
 import { useEffect, useState } from 'react'
-import { CalendarDays, Sparkles } from 'lucide-react'
-import { api, type CalendarEvent, type Clash, type GradeForecast, type MarksAtStake, type StudentView } from './api'
-import { Section, TIER_COLOR } from './ui'
-import { Advocate, Checkin, Forecast, Marks, MidsemCard, WhatIf, tierOf } from './StudentDetail'
-import { fmtDate } from './Dashboard'
+import { motion, useReducedMotion } from 'motion/react'
+import { Lock } from '@phosphor-icons/react'
+import { api, type CalendarEvent, type Clash, type StudentView } from './api'
+import { useCourseData } from './useCourseData'
+import { Card, RiskRing, Skeleton, StepHeading } from './ui'
+import { Advocate, Checkin, Forecast, Marks, MidsemCard, NoPapers, WhatIf } from './StudentDetail'
+import { ClashTimeline } from './Timeline'
+import { EASE_OUT, TIER_COLOR, TIER_LABEL, fmtDate, tierOf } from './lib'
 
 /** The student's own dashboard: only their data, written to "you". */
-export function StudentHome({ id, course, asOf, demoMode, defaultPhoneHint, onCourse }: {
+export function StudentHome({ id, course, asOf, demoMode, defaultPhoneHint, onCourse, titles }: {
   id: string; course: string; asOf: string; demoMode: boolean; defaultPhoneHint: string | null
-  onCourse: (c: string) => void
+  onCourse: (c: string) => void; titles: Record<string, string>
 }) {
+  const reduce = useReducedMotion()
   const [sv, setSv] = useState<StudentView | null>(null)
-  const [marks, setMarks] = useState<MarksAtStake | null>(null)
-  const [forecast, setForecast] = useState<GradeForecast | null>(null)
+  const { marks, forecast, loading } = useCourseData(id, course)
   const [cal, setCal] = useState<{ clashes: Clash[]; events: CalendarEvent[] } | null>(null)
 
-  useEffect(() => { api.clashes().then(setCal) }, [])
-  useEffect(() => {
-    setSv(null)
-    api.student(id).then(setSv)
-  }, [id])
-  useEffect(() => {
-    api.marks(id, course).then(setMarks).catch(() => setMarks(null))
-    api.forecast(id, course).then(setForecast)
-  }, [id, course])
+  useEffect(() => { api.clashes().then(setCal).catch(() => setCal({ clashes: [], events: [] })) }, [])
+  useEffect(() => { setSv(null); api.student(id).then(setSv) }, [id])
 
-  if (!sv || !cal) return <div className="p-8" style={{ color: 'var(--text-muted)' }}>Loading your dashboard…</div>
+  if (!sv || !cal) return (
+    <div className="max-w-[1680px] mx-auto px-4 sm:px-8 2xl:px-12 pt-10">
+      <Skeleton className="h-5 w-56" /><Skeleton className="h-14 w-72 mt-3" /><Skeleton className="h-5 w-[32rem] max-w-full mt-4" />
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-8">{[0, 1, 2, 3].map(i => <Skeleton key={i} className="h-[132px] rounded-2xl" />)}</div>
+    </div>
+  )
+
   const c = sv.courses[course]
-  const titles = Object.fromEntries(cal.events.map(e => [e.course, e.title]))
   const ahead = cal.events.filter(e => e.date > asOf)
-  const left = forecast ? forecast.remaining_weight_pct : null
+  const midsem = c.graded.find(g => g.kind === 'midsem') ?? c.graded[0]
+  const first = sv.name.split(' ')[0]
+  const steps = ahead.length > 0 ? 4 : 3
 
   return (
-    <div className="max-w-6xl mx-auto px-6 pb-16 fade-up">
+    <div className="max-w-[1680px] mx-auto px-4 sm:px-8 2xl:px-12 pb-8">
       {/* hero */}
-      <div className="card p-6 mt-6" style={{
-        background: 'linear-gradient(120deg, color-mix(in oklab, var(--series-1) 22%, var(--surface-1)), var(--surface-1) 60%)',
-      }}>
-        <div className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--series-1)' }}>Your dashboard · only you can see this</div>
-        <h1 className="m-0 mt-1 text-3xl font-bold">Hi {sv.name}.</h1>
-        <p className="mt-2 mb-4 text-[15px]" style={{ color: 'var(--text-secondary)' }}>
-          Your midsems are marked. {left !== null && <><b style={{ color: 'var(--text-primary)' }}>{left}% of your {course} grade</b> is still to play for, </>}
-          and here is a plan for the weeks that are left.
+      <motion.div className="pt-12 sm:pt-16" initial={{ opacity: 0, y: reduce ? 0 : 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: EASE_OUT }}>
+        <div className="text-[13px] font-medium text-ink-3 flex items-center gap-1.5"><Lock size={11} /> Your dashboard · only you can see this</div>
+        <h1 className="title-xl m-0 mt-4">Hi {first}.</h1>
+        <p className="m-0 mt-6 max-w-[58ch] text-[18px] text-ink-3 leading-relaxed">
+          Your midsems are marked.{' '}
+          {forecast && <>In {forecast.course}, <b className="text-ink font-semibold">{forecast.remaining_weight_pct}% of your grade is still to play for</b>. </>}
+          Here's where you stand, the busy weeks ahead, and a plan for the time that's left.
         </p>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {Object.entries(sv.courses).map(([code, cd]) => {
-            const mid = cd.graded.find(g => g.kind === 'midsem')
-            const t = tierOf(cd.risk)
-            const on = code === course
-            return (
-              <button key={code} onClick={() => onCourse(code)} className="text-left p-3 rounded-xl cursor-pointer"
-                style={{
-                  background: on ? 'var(--surface-2)' : 'color-mix(in oklab, var(--surface-0) 70%, transparent)',
-                  border: on ? `1px solid ${TIER_COLOR[t]}` : '1px solid var(--border)', color: 'var(--text-primary)',
-                }}>
-                <div className="font-bold">{code}</div>
-                <div className="text-xs truncate" style={{ color: 'var(--text-muted)' }}>{titles[code]}</div>
-                <div className="mt-2 flex items-baseline gap-1.5">
-                  <span className="text-2xl font-bold tabular-nums" style={{ color: TIER_COLOR[t] }}>{Math.round(cd.risk * 100)}%</span>
-                  <span className="text-xs" style={{ color: 'var(--text-muted)' }}>chance of a poor finish</span>
+      </motion.div>
+
+      {/* courses at a glance */}
+      <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 mt-12" role="tablist" aria-label="Your courses">
+        {Object.entries(sv.courses).map(([code, cd], i) => {
+          const t = tierOf(cd.risk)
+          const on = code === course
+          const mid = cd.graded.find(g => g.kind === 'midsem')
+          return (
+            <motion.button key={code} role="tab" aria-selected={on} onClick={() => onCourse(code)}
+              className="relative text-left p-5 rounded-[22px] border-0 cursor-pointer text-ink bg-surface shadow-[var(--shadow-card)] transition-shadow duration-200 hover:shadow-[var(--shadow-raised)]"
+              initial={{ opacity: 0, y: reduce ? 0 : 8 }} animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, ease: EASE_OUT, delay: 0.08 + i * 0.05 }}>
+              <span aria-hidden className={`absolute inset-0 rounded-[22px] pointer-events-none shadow-[inset_0_0_0_2px_var(--color-accent),0_8px_28px_-8px_rgb(0_113_227/0.35)] transition-opacity duration-200 ${on ? 'opacity-100' : 'opacity-0'}`} />
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="text-[17px] font-semibold tracking-[-0.015em]">{code}</div>
+                  <div className="text-[13.5px] text-ink-3 truncate">{titles[code] ?? ''}</div>
                 </div>
-                {mid && <div className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>Midsem {mid.score}/{mid.out_of}</div>}
-              </button>
-            )
-          })}
-        </div>
+                <RiskRing risk={cd.risk} tier={t} size={64} stroke={7} />
+              </div>
+              <div className="mt-4 flex items-center gap-1.5 text-[13px] text-ink-2">
+                <span className="w-1.5 h-1.5 rounded-full" style={{ background: TIER_COLOR[t] }} />
+                {TIER_LABEL[t]}{mid && <span className="text-ink-3"> · midsem {mid.score}/{mid.out_of}</span>}
+              </div>
+            </motion.button>
+          )
+        })}
+      </div>
+      <p className="m-0 mt-4 text-[13.5px] text-ink-3">The ring is your chance of a poor finish in each course, if nothing changes. Pick a course to see its details below.</p>
+
+      <StepHeading n={1} of={steps} title={`Where you stand in ${course}`} hint="What your midsem says, and which end-sem topics matter most." />
+      <div className={`grid lg:grid-cols-2 gap-4 transition-opacity duration-200 ${loading ? 'opacity-60' : ''}`} aria-busy={loading}>
+        <MidsemCard c={c} audience="student" />
+        {marks === undefined ? <Skeleton className="min-h-[420px] rounded-[22px]" /> : marks ? <Marks marks={marks} audience="student" /> : <NoPapers course={course} />}
       </div>
 
-      {/* weeks ahead across all courses */}
-      <WeeksAhead events={ahead} clashes={cal.clashes} />
+      {ahead.length > 0 && (
+        <>
+          <StepHeading n={2} of={steps} title="The busy weeks ahead" hint="Across all your courses, so nothing sneaks up on you." />
+          <WeeksAhead events={ahead} clashes={cal.clashes} />
+        </>
+      )}
 
-      <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4 mt-4">
-        <MidsemCard c={c} title={`What your ${course} midsem tells us`} />
-        <WhatIf id={id} course={course} baseRisk={c.risk} baseRange={c.score_range}
-          graded={c.graded.find(g => g.kind === 'midsem') ?? c.graded[0]} />
-        {marks && <Marks marks={marks} />}
-        {forecast && <Forecast f={forecast} />}
+      <StepHeading n={ahead.length > 0 ? 3 : 2} of={steps} title="Make a plan" hint="Try a plan and see what grade is still within reach." />
+      <div className={`grid lg:grid-cols-2 gap-4 transition-opacity duration-200 ${loading ? 'opacity-60' : ''}`} aria-busy={loading}>
+        <WhatIf id={id} course={course} baseRisk={c.risk} baseRange={c.score_range} graded={midsem} audience="student" />
+        {forecast === undefined ? <Skeleton className="min-h-[420px] rounded-[22px]" /> : forecast && <Forecast f={forecast} audience="student" />}
+      </div>
+
+      <StepHeading n={ahead.length > 0 ? 4 : 3} of={steps} title="Get help" hint="Private, optional, and you stay in control." />
+      <div className="grid lg:grid-cols-2 gap-4">
+        <Checkin id={id} course={course} demoMode={demoMode} defaultPhoneHint={defaultPhoneHint} existing={sv.checkin} audience="student" />
         <Advocate id={id} course={course} audience="student" />
-        <Checkin id={id} course={course} demoMode={demoMode} defaultPhoneHint={defaultPhoneHint}
-          existing={sv.checkin} audience="student" />
       </div>
     </div>
   )
 }
 
-const KIND_COLOR = (name: string) =>
-  name.startsWith('End-sem') ? 'var(--status-critical)'
-    : name.toLowerCase().startsWith('quiz') ? 'var(--status-warning)'
-      : 'var(--series-1)'
-
 function WeeksAhead({ events, clashes }: { events: CalendarEvent[]; clashes: Clash[] }) {
-  if (!events.length) return null
   const windows = [...clashes].sort((a, b) => a.window_start.localeCompare(b.window_start))
   const inWindow = new Set(windows.flatMap(w => w.events.map(e => e.course + e.name)))
   const loose = events.filter(e => !inWindow.has(e.course + e.name))
   return (
-    <div className="mt-4">
-      <Section title="Your weeks ahead, across all your courses" right={<CalendarDays size={15} style={{ color: 'var(--series-1)' }} />}>
-        <div className="grid md:grid-cols-2 gap-3">
-          {windows.map(w => {
-            const col = KIND_COLOR(w.events[0].name)
-            return (
-              <div key={w.window_start} className="rounded-xl p-3"
-                style={{ background: `color-mix(in oklab, ${col} 10%, var(--surface-1))`, border: `1px solid color-mix(in oklab, ${col} 45%, transparent)` }}>
-                <div className="flex items-baseline justify-between gap-2 mb-2">
-                  <span className="font-bold" style={{ color: col }}>{w.label}</span>
-                  <span className="text-xs tabular-nums" style={{ color: 'var(--text-muted)' }}>{fmtDate(w.window_start)} – {fmtDate(w.window_end)}</span>
-                </div>
-                {w.events.map(e => (
-                  <div key={e.course + e.name} className="flex items-center gap-3 py-1 text-sm" style={{ borderTop: '1px solid #2a2a28' }}>
-                    <span className="tabular-nums font-semibold" style={{ width: 56, color: 'var(--text-primary)' }}>{fmtDate(e.date)}</span>
-                    <span className="flex-1" style={{ color: 'var(--text-secondary)' }}>{e.course} · {e.name}</span>
-                    <span className="tabular-nums text-xs" style={{ color: 'var(--text-muted)' }}>{e.weight_pct}% of grade</span>
-                  </div>
-                ))}
-              </div>
-            )
-          })}
-        </div>
-        {loose.length > 0 && (
-          <div className="mt-3 text-xs" style={{ color: 'var(--text-muted)' }}>
-            Also coming up: {loose.map(e => `${fmtDate(e.date)} ${e.course} ${e.name}`).join(' · ')}
-          </div>
-        )}
-        <div className="mt-3 flex items-center gap-1 text-xs" style={{ color: 'var(--text-muted)' }}>
-          <Sparkles size={12} /> These are the weeks to plan around. The cards below show where your marks are.
-        </div>
-      </Section>
+    <div className="grid lg:grid-cols-2 gap-4">
+      {windows.map((w, i) => {
+        const exams = /end-sem|midsem|compre/i.test(w.events[0].name)
+        return (
+          <Card key={w.window_start} delay={i * 0.05}
+            title={w.label} hint={`${fmtDate(w.window_start)} – ${fmtDate(w.window_end)} · each worth ${w.weight_range} of its course grade`}>
+            <ClashTimeline clash={w} tone={exams ? 'high' : 'watch'} />
+            <ul className="m-0 p-0 list-none">
+              {[...w.events].sort((a, b) => a.date.localeCompare(b.date)).map(e => (
+                <li key={e.course + e.name} className="grid grid-cols-[64px_1fr_auto] gap-3 py-2 text-[13px] shadow-[inset_0_1px_0_var(--color-line)]">
+                  <span className="num font-semibold">{fmtDate(e.date)}</span>
+                  <span className="text-ink-2 truncate">{e.course} · {e.name}</span>
+                  <span className="num text-ink-3">{e.weight_pct}%</span>
+                </li>
+              ))}
+            </ul>
+          </Card>
+        )
+      })}
+      {loose.length > 0 && (
+        <p className="lg:col-span-2 m-0 text-[12.5px] text-ink-3">
+          Also coming up: {loose.map(e => `${fmtDate(e.date)} ${e.course} ${e.name}`).join(' · ')}
+        </p>
+      )}
     </div>
   )
 }
