@@ -221,13 +221,17 @@ def checkin_start(sid: str, body: CheckinStart):
     }
     typed = (body.to_number or "").strip()
     default = os.environ.get("DEMO_STUDENT_PHONE", "")
-    if not typed and (not default or "X" in default.upper()):
+    has_default = bool(default) and "X" not in default.upper()
+    if demo_mode():
+        # Nothing is dialled in demo mode, so a number is optional (offline backup on stage).
+        # A typed number is still validated so the live and demo flows behave the same.
+        to = normalize_phone(typed or default) if (typed or has_default) else None
+        CALLS[sid] = {"mode": "demo", "started": time.time(), "dynamic_variables": dyn}
+        return {"mode": "demo", "status": "ringing", "to": mask_phone(to) if to else None,
+                "note": "DEMO MODE: no real call; seeded result will arrive in a few seconds"}
+    if not typed and not has_default:
         raise HTTPException(400, "Type a phone number to call (with its country code)")
     to = normalize_phone(typed or default)
-    if demo_mode():
-        CALLS[sid] = {"mode": "demo", "started": time.time(), "dynamic_variables": dyn}
-        return {"mode": "demo", "status": "ringing", "to": mask_phone(to),
-                "note": "DEMO MODE: no real call; seeded result will arrive in a few seconds"}
     from . import elevenlabs_client as el
     try:
         resp = el.place_call(to, dyn)
